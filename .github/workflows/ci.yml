@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: rustup toolchain install stable --profile minimal -c clippy && rustup default stable
+      - run: clang++ --version && clippy-driver --version
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+
+  # Replays part of the committed study with no API key and no model: every LLM response comes from
+  # cache/llm, every input and C++ output from the committed pools, and each Rust port is rebuilt
+  # and re-run. The verdicts must match the committed ones. macOS arm64 is the platform the study ran on.
+  replay:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: rustup toolchain install 1.100.1 --profile minimal -c clippy && rustup default 1.100.1  # the study's rustc
+      - run: pip install -e .
+      - name: Replay 20 functions offline
+        run: |
+          RUN=results/ollama--diffport-qwen2.5-coder-3b
+          diffport study --offline --model ollama:diffport-qwen2.5-coder-3b --extra '{"seed": 0}' --max-tokens 1024 \
+            --pools $RUN/pools.jsonl.gz --limit 20 --out /tmp/replay/runs.jsonl
+          diffport compare /tmp/replay/runs.jsonl $RUN/runs.jsonl

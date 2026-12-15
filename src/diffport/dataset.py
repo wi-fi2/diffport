@@ -26,6 +26,7 @@ class Case:
     params: list[tuple[str, CType]]
     ret: CType | None  # None for void
     tests: list[list] = field(default_factory=list)  # the dataset's inputs: one value per parameter
+    context: str = ""  # static facts given to the +context arms, stored so a replay needs no clang
 
     @property
     def observable(self) -> list[int]:
@@ -43,12 +44,13 @@ class Case:
 
     def to_json(self) -> dict:
         return {"name": self.name, "source": self.source, "ret": _t(self.ret),
-                "params": [[n, _t(t)] for n, t in self.params], "tests": self.tests}
+                "params": [[n, _t(t)] for n, t in self.params], "tests": self.tests,
+                **({"context": self.context} if self.context else {})}
 
     @classmethod
     def from_json(cls, d: dict) -> Case:
         return cls(d["name"], d["source"], [(n, CType(*t)) for n, t in d["params"]],
-                   CType(*d["ret"]) if d["ret"] else None, d["tests"])
+                   CType(*d["ret"]) if d["ret"] else None, d["tests"], d.get("context", ""))
 
 
 def _t(t: CType | None):
@@ -90,7 +92,7 @@ def signature(source: str) -> tuple[list[tuple[str, CType]], CType | None]:
 
 def parse_tests(main: str, n_params: int) -> list[list]:
     """The dataset's own inputs, in f_gold parameter order."""
-    decls = {int(k): parse_init(v) for k, v in re.findall(r"^\s*vector<.*?>\s+param(\d+)\s*(\{.*\});\s*$", main, re.M)}
+    decls = {k: parse_init(v) for k, v in _decls(main)}
     args = _split_args(_call_args(main, "f_gold"))
     if len(args) != n_params:
         raise Unsupported("call arity differs from signature")
@@ -104,6 +106,26 @@ def parse_tests(main: str, n_params: int) -> list[list]:
     if any(len(decls[k]) != n for k in sources):
         raise Unsupported("parameter lists differ in length")
     return [[decls[k][i] for k in sources] for i in range(n)]
+
+
+def _decls(main: str):
+    """(k, initializer text) for each `vector<...> paramK {...};`, initializers may span lines."""
+    for m in re.finditer(r"^\s*vector<[^;]*?>\s+param(\d+)\s*(?=\{)", main, re.M):
+        depth, i, quote = 0, m.end(), None
+        for j in range(m.end(), len(main)):
+            ch = main[j]
+            if quote:
+                if ch == quote and main[j - 1] != "\\":
+                    quote = None
+            elif ch in "\"'":
+                quote = ch
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    yield int(m.group(1)), main[i:j + 1]
+                    break
 
 
 def _call_args(text: str, fn: str) -> str:

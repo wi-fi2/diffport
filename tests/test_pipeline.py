@@ -132,3 +132,19 @@ def test_repair_stops_at_the_turn_budget(turns):
     assert rows["difftest_repair"]["turns"] == turns
     assert rows["difftest_repair"]["unchanged_turns"] == turns
     assert rows["difftest_repair"]["llm_calls"] == turns + 1
+
+
+def test_run_study_writes_every_arm_and_stops_on_quota(tmp_path):
+    from diffport.llm import QuotaExhausted
+    from diffport.study import run_study
+    case, orc = _setup("FACTORIAL_MOD")
+    info = run_study(iter([(case, orc)]), ScriptedLLM(), tmp_path / "runs.jsonl", log=lambda *a, **k: None)
+    lines = (tmp_path / "runs.jsonl").read_text().splitlines()
+    assert info["completed"] == 1 and len(lines) == 4 and info["stopped"] is None
+
+    class Exhausted:
+        def chat(self, messages):
+            raise QuotaExhausted("daily limit")
+
+    info = run_study(iter([(case, orc)]), Exhausted(), tmp_path / "q.jsonl", log=lambda *a, **k: None)
+    assert info["stopped"] and info["completed"] == 0

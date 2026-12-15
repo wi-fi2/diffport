@@ -93,6 +93,12 @@ def test_parse_tests_maps_call_arguments_to_param_lists():
         parse_tests(MAIN, 3)
 
 
+def test_parse_tests_reads_initializers_spanning_lines():
+    main = ('vector<int> param0 {1,2};\n    vector<vector<int>> param1 {\n    {1,2},\n    {3}};\n'
+            '    f_gold(param0[i],&param1[i].front());')
+    assert parse_tests(main, 2) == [[1, [1, 2]], [2, [3]]]
+
+
 def test_call_args_balances_parentheses():
     assert _call_args("x = f_gold(&p[i].front(),q[i]) + 1", "f_gold") == "&p[i].front(),q[i]"
 

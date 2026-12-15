@@ -28,15 +28,21 @@ def _limits():  # pragma: no cover - runs in the child
         resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
 
 
-def run_batch(binary: str, lines: list[str], timeout: float = 5.0) -> list[Outcome]:
+def run_batch(binary: str, lines: list[str], timeout: float = 5.0, retry_factor: float = 6.0,
+              max_retries: int = 3) -> list[Outcome]:
     """One Outcome per input line. A crash or a hang marks that input and restarts after it.
 
-    `timeout` bounds the wait for each single output line, not the whole batch.
+    `timeout` bounds the wait for each single output line, not the whole batch. An input that
+    timed out is run once more alone with `retry_factor` times the limit before it counts as a hang
+    (for the first `max_retries` such inputs; more hangs than that are taken at their word).
     """
     results: list[Outcome] = []
     while len(results) < len(lines):
         start = len(results)
         results.extend(_run_from(binary, lines[start:], timeout))
+    hangs = [i for i, o in enumerate(results) if o.status == "timeout"]
+    for i in hangs[:max_retries]:  # a busy machine can stall a run: give a hang one long retry
+        results[i] = _run_from(binary, [lines[i]], timeout * retry_factor)[0]
     return results
 
 

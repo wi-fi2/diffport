@@ -92,6 +92,8 @@ def parse_ctype(qual: str) -> CType:
     q = re.sub(r"\b(std|__1|__cxx11)::", "", qual).strip()
     const = bool(re.search(r"\bconst\b", q))
     q = re.sub(r"\bconst\b", "", q).strip()
+    if re.search(r"<[^>]*<", q):
+        raise Unsupported(f"nested container '{qual}'")
     ref = "value"
     if q.endswith("&&"):
         raise Unsupported(f"rvalue reference '{qual}'")

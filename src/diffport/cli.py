@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
 import random
 import sys
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from . import dataset, oracle
 from .check import evaluate
+from .context import context_for
 from .ctypes import Unsupported
 from .llm import LLM
 
@@ -69,15 +71,55 @@ def _parse_model(spec: str, offline: bool, args) -> LLM:
                max_tokens=args.max_tokens, cache_dir=Path(args.cache))
 
 
-def _sample(args) -> list[str]:
+def _pairs(args):
+    """The functions to study, with their oracles, yielded as they become ready.
+
+    With --pools, exactly the committed set. Otherwise all dataset files in a seeded random order,
+    keeping the first --n that the oracle accepts: a uniform sample of the eligible functions.
+    """
+    if args.pools:
+        with gzip.open(args.pools, "rt") as fh:
+            items = [json.loads(x) for x in fh]
+        items = items[:args.limit] if args.limit else items
+        yield from ((dataset.Case.from_json(d["case"]), oracle.Oracle.from_json(d["oracle"])) for d in items)
+        return
     if args.cases:
-        return [c for c in args.cases.split(",") if c]
-    rows = list(csv.DictReader(Path(args.selection).open()))
-    names = sorted(r["name"] for r in rows if r["status"] == "eligible")
-    random.Random(args.seed).shuffle(names)  # a fixed order, so a larger --n extends a smaller one
-    if args.n:
-        names = names[:args.n]
-    return names[:args.limit] if args.limit else names
+        names = [c for c in args.cases.split(",") if c]
+    else:
+        names = sorted(p.stem for p in _cpp_dir(args).glob("*.cpp"))
+        random.Random(args.seed).shuffle(names)
+    want = args.limit or args.n or len(names)
+
+    def screen(name):
+        try:
+            case = _load(_cpp_dir(args) / f"{name}.cpp")
+        except (Unsupported, RuntimeError):
+            return None
+        orc = oracle.prepare(case, args.k_eval, args.k_feedback)
+        if orc.status != "ok":
+            return None
+        case.context = context_for(case.source)
+        return case, orc
+
+    found = 0
+    step = 2 * args.prep_workers
+    with ThreadPoolExecutor(max_workers=args.prep_workers) as ex:
+        for i in range(0, len(names), step):  # in order, a few at a time, until enough are eligible
+            for p in ex.map(screen, names[i:i + step]):
+                if p and found < want:
+                    found += 1
+                    yield p
+            if found >= want:
+                return
+
+
+def _versions() -> dict:
+    import subprocess
+
+    from .toolchain import cxx, find_clippy
+    run = lambda *a: subprocess.run(a, capture_output=True, text=True).stdout.strip().splitlines()[0]
+    return {"cxx": run(cxx(), "--version"), "clippy": run(find_clippy(), "--version"),
+            "rustc": run(find_clippy(), "--rustc", "--version")}
 
 
 def cmd_study(args) -> int:
@@ -85,18 +127,22 @@ def cmd_study(args) -> int:
     from .study import run_study
 
     llm = _parse_model(args.model, args.offline, args)
-    names = _sample(args)
-    pairs = []
-    for name in names:
-        case = _load(_cpp_dir(args) / f"{name}.cpp")
-        orc = oracle.prepare(case, args.k_eval, args.k_feedback)
-        if orc.status != "ok":
-            print(f"skip {name}: {orc.reason}", file=sys.stderr)
-            continue
-        pairs.append((case, orc))
     out = Path(args.out or f"results/{llm.slug}/runs.jsonl")
-    info = run_study(pairs, llm, out, workers=args.workers, max_turns=args.max_turns)
-    info.update({"model": args.model, "k_eval": args.k_eval, "k_feedback": args.k_feedback, "seed": args.seed,
+    out.parent.mkdir(parents=True, exist_ok=True)
+    used = []
+
+    def keep(gen):
+        for pair in gen:
+            used.append(pair)
+            yield pair
+
+    info = run_study(keep(_pairs(args)), llm, out, workers=args.workers, max_turns=args.max_turns)
+    if not args.pools:
+        with gzip.open(out.parent / "pools.jsonl.gz", "wt") as fh:
+            for case, orc in used:
+                fh.write(json.dumps({"case": case.to_json(), "oracle": orc.to_json()}) + "\n")
+    info.update({"toolchain": _versions(), "model": args.model, "k_eval": args.k_eval, "k_feedback": args.k_feedback,
+                 "seed": args.seed,
                  "n_requested": args.n, "requests_sent": llm.calls, "extra": llm.extra, "max_tokens": llm.max_tokens,
                  "temperature": llm.temperature})
     summary = summarize(load(out))
@@ -168,13 +214,14 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("study", help="run the four arms on the selected functions")
     pools(s)
     s.add_argument("--model", required=True, help="provider:model, e.g. gemini:gemma-4-31b-it")
-    s.add_argument("--selection", default="data/selection.csv")
     s.add_argument("--n", type=int, default=0, help="sample this many eligible functions (0: all)")
+    s.add_argument("--pools", default="", help="replay the exact functions and inputs of a pools.jsonl.gz")
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--limit", type=int, default=0, help="take only the first N after sampling")
     s.add_argument("--cases", default="", help="comma-separated function names instead of a sample")
     s.add_argument("--offline", action="store_true", help="replay cached responses only; fail on a miss")
-    s.add_argument("--workers", type=int, default=3)
+    s.add_argument("--workers", type=int, default=3, help="functions translated at once")
+    s.add_argument("--prep-workers", type=int, default=2, help="oracles built at once")
     s.add_argument("--max-turns", type=int, default=3)
     s.add_argument("--max-tokens", type=int, default=2048)
     s.add_argument("--min-interval", type=float, default=0.0, help="seconds between requests")

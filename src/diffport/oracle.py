@@ -12,6 +12,7 @@ A function is dropped as noisy when its own dataset tests are not all valid by t
 from __future__ import annotations
 
 import json
+import os
 import random
 from collections import Counter
 from dataclasses import dataclass, field
@@ -94,12 +95,12 @@ class Builds:
                     raise RuntimeError(f"C++ build failed ({opt}): {err[:300]}")
             self.bins[opt] = str(out)
 
-    def run(self, lines: list[str]) -> list[tuple[str, list[str]]]:
+    def run(self, lines: list[str], retry_factor: float = 2.0) -> list[tuple[str, list[str]]]:
         """(verdict, tokens) per line; verdict is 'ok' or the reason the input is invalid."""
         if not lines:
             return []
-        a = run_batch(self.bins["-O0"], lines, self.timeout)
-        b = run_batch(self.bins["-O2"], lines, self.timeout)
+        a = run_batch(self.bins["-O0"], lines, self.timeout, retry_factor)
+        b = run_batch(self.bins["-O2"], lines, self.timeout, retry_factor)
         schema = self.case.output_schema()
         res = []
         for x, y in zip(a, b):
@@ -120,10 +121,15 @@ def prepare(case: Case, k_eval: int = 100, k_feedback: int = 30, timeout: float 
     key = sha(ORACLE_VERSION, json.dumps(case.to_json(), sort_keys=True), str(k_eval), str(k_feedback))[:20]
     cache = work_dir() / "oracle" / f"{case.name}-{key}.json"
     if cache.exists():
-        return Oracle.from_json(json.loads(cache.read_text()))
+        try:
+            return Oracle.from_json(json.loads(cache.read_text()))
+        except (json.JSONDecodeError, KeyError):
+            pass  # written by a concurrent run that had not finished: recompute
     orc = _prepare(case, k_eval, k_feedback, timeout, max_tries, max_timeouts)
     cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(orc.to_json()))
+    tmp = cache.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(orc.to_json()))
+    tmp.replace(cache)
     return orc
 
 
@@ -134,7 +140,7 @@ def _prepare(case, k_eval, k_feedback, timeout, max_tries, max_timeouts) -> Orac
     except RuntimeError as e:
         return Oracle(case.name, "dropped", f"gold program does not build: {e}"[:300])
     lines = [line_of(case, row) for row in case.tests]
-    verdicts = builds.run(lines)
+    verdicts = builds.run(lines, retry_factor=6.0)
     bad = Counter(v for v, _ in verdicts if v != "ok")
     if bad:
         reason = ", ".join(f"{k} ({n})" for k, n in bad.most_common())

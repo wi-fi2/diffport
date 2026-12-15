@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( unsigned int n ) {\n  int res = 1;\n  for ( int i = 0;\n  i < n;\n  ++ i ) {\n    res *= ( 2 * n - i );\n    res /= ( i + 1 );\n  }\n  return res / ( n + 1 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: u32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn factorial(x: u32) -> u64 {\n    (1..=x).product()\n}\n\nfn f_gold(n: u32) -> i32 {\n    let mut res = 1;\n    for i in 0..n {\n        let numerator = factorial(2 * n - i);\n        let denominator = factorial(i + 1);\n        res *= numerator as i64 / denominator as i64;\n    }\n    (res / (n + 1) as u64) as i32\n}\n```",
+ "usage": {
+  "prompt_tokens": 168,
+  "completion_tokens": 119,
+  "total_tokens": 287
+ },
+ "latency_s": 80.71,
+ "time": "2026-12-15T22:23:01Z"
+}
