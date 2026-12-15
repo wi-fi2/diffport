@@ -71,7 +71,8 @@ def ast_dump(source: str, name: str = "f_gold") -> tuple[dict, str]:
              "-Xclang", f"-ast-dump-filter={name}", str(src)],
             capture_output=True, text=True, timeout=120)
     if proc.returncode != 0:
-        raise RuntimeError(f"clang failed: {proc.stderr[:2000]}")
+        errors = [ln.split("error:", 1)[1].strip() for ln in proc.stderr.splitlines() if "error:" in ln]
+        raise RuntimeError(f"clang rejects the source: {errors[0] if errors else proc.stderr[:300]}")
     node = _first_decl(proc.stdout, name)
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(node))
