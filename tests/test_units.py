@@ -232,3 +232,13 @@ def test_compare_requires_exactly_the_committed_rows():
     diff, _ = compare_runs(ref[:3] + [row("q", "context", code_sha="y")], ref)
     assert diff == ["q context code_sha: committed 'x', replayed 'y'"]
     assert compare_runs([], [])[0] == ["nothing to compare"]
+
+
+def test_is_verified_needs_every_pool():
+    from diffport.check import is_verified
+    pool = lambda p, t: {"pass": p, "total": t}
+    run = {"dataset": pool(10, 10), "feedback": pool(30, 30), "eval": pool(100, 100)}
+    assert is_verified(run)
+    assert not is_verified({**run, "dataset": pool(9, 10)})  # fails a dataset test, passes every held-out input
+    assert is_verified({**run, "dataset": pool(9, 10)}, ("eval",))
+    assert not is_verified({**run, "eval": pool(0, 0)})

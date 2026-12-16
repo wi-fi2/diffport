@@ -72,8 +72,22 @@ def _compare(case: Case, pool: Pool, results) -> list[dict]:
     return out
 
 
+POOLS = ("dataset", "feedback", "eval")
+
+
+def is_verified(run: dict, pools: tuple[str, ...] = POOLS) -> bool:
+    """Every input of every named pool matched the C++ program (and each pool had inputs).
+
+    The study's definition takes all three pools: the dataset's own tests, the feedback inputs and
+    the held-out inputs, 140 in all. The held-out pool alone is not enough, because it is deduplicated
+    against the dataset tests: an input the dataset already has (the empty string, say) never
+    appears in it, so a port that fails only that input would pass the held-out pool.
+    """
+    return all(run[p]["total"] > 0 and run[p]["pass"] == run[p]["total"] for p in pools)
+
+
 def evaluate(case: Case, orc: Oracle, code: str, timeout: float = 5.0) -> dict:
-    """Gate and differential test. `verified` means: gate passed and every evaluation input matched."""
+    """Gate and differential test. `verified` means: the gate passed and every input of all three pools matched."""
     binary, rep = gate(case, code)
     res = {"gate": rep["built"], "gate_report": rep}
     if not binary:
@@ -81,7 +95,8 @@ def evaluate(case: Case, orc: Oracle, code: str, timeout: float = 5.0) -> dict:
     key = sha(CHECK_VERSION, binary, json.dumps([orc.dataset.lines, orc.feedback.lines, orc.eval.lines]))[:24]
     cache = Path(binary).parent / f"run-{key}.json"
     if cache.exists():
-        return {**res, **json.loads(cache.read_text())}
+        run = json.loads(cache.read_text())
+        return {**res, **run, "verified": is_verified(run)}
     pools = (("dataset", orc.dataset), ("feedback", orc.feedback), ("eval", orc.eval))
     lines = [ln for _, p in pools for ln in p.lines]
     with tempfile.TemporaryDirectory():
@@ -91,6 +106,5 @@ def evaluate(case: Case, orc: Oracle, code: str, timeout: float = 5.0) -> dict:
         div = _compare(case, p, outcomes[pos:pos + len(p.lines)])
         pos += len(p.lines)
         run[name] = {"total": len(p.lines), "pass": len(p.lines) - len(div), "divergences": div}
-    run["verified"] = run["eval"]["pass"] == run["eval"]["total"] and run["eval"]["total"] > 0
     cache.write_text(json.dumps(run))
-    return {**res, **run}
+    return {**res, **run, "verified": is_verified(run)}

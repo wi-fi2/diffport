@@ -240,7 +240,7 @@ def cmd_verify(args) -> int:
         return 1
     for pool in ("dataset", "feedback", "eval"):
         print(f"{pool}: {ev[pool]['pass']}/{ev[pool]['total']} match")
-    print("VERIFIED on the held-out inputs" if ev["verified"] else "DIVERGES")
+    print("VERIFIED: matches C++ on every input of all three pools" if ev["verified"] else "DIVERGES")
     return 0 if ev["verified"] else 1
 
 
