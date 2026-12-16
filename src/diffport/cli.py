@@ -90,8 +90,9 @@ def _pairs(args):
     """The functions to study, with their oracles, yielded as they become ready.
 
     With --pools, exactly the committed set. Otherwise all dataset files in a seeded random order,
-    keeping the first --n that the oracle accepts and whose f_gold differs from every one kept before:
-    a uniform sample of the distinct eligible functions.
+    keeping the first --n that the oracle accepts and whose f_gold differs from every one kept before.
+    Every file is equally likely to come early, so a function that several files share is slightly
+    more likely to be drawn than one that appears once.
     """
     if args.pools:
         with gzip.open(args.pools, "rt") as fh:
