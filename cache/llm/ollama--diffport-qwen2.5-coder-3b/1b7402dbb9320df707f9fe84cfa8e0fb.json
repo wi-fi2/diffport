@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n, int sum ) {\n  unordered_map < int, int > prevSum;\n  int res = 0;\n  int currsum = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    currsum += arr [ i ];\n    if ( currsum == sum ) res ++;\n    if ( prevSum . find ( currsum - sum ) != prevSum . end ( ) ) res += ( prevSum [ currsum - sum ] );\n    prevSum [ currsum ] ++;\n  }\n  return res;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32, sum: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashMap;\n\nfn f_gold(arr: &mut [i32], n: i32, sum: i32) -> i32 {\n    let mut prev_sum = HashMap::new();\n    let mut res = 0;\n    let mut currsum = 0;\n\n    for i in 0..n as usize {\n        currsum += arr[i];\n        if currsum == sum {\n            res += 1;\n        }\n        if let Some(&count) = prev_sum.get(&(currsum - sum)) {\n            res += count;\n        }\n        *prev_sum.entry(currsum).or_insert(0) += 1;\n    }\n\n    res\n}\n```",
+ "usage": {
+  "prompt_tokens": 274,
+  "completion_tokens": 149,
+  "total_tokens": 423
+ },
+ "latency_s": 234.99,
+ "time": "2026-12-15T23:26:25Z"
+}

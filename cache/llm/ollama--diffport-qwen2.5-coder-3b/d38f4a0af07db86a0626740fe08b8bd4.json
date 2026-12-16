@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int num ) {\n  if ( num < 0 ) return f_gold ( - num );\n  if ( num == 0 || num == 7 ) return 1;\n  if ( num < 10 ) return 0;\n  return f_gold ( num / 10 - 2 * ( num - num / 10 * 10 ) );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(num: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(num: i32) -> i32 {\n    match num {\n        n if n < 0 => f_gold(-n),\n        0 | 7 => 1,\n        n if n < 10 => 0,\n        _ => f_gold(num / 10 - 2 * (num - num / 10 * 10)),\n    }\n}\n```",
+ "usage": {
+  "prompt_tokens": 182,
+  "completion_tokens": 88,
+  "total_tokens": 270
+ },
+ "latency_s": 60.89,
+ "time": "2026-12-16T00:00:38Z"
+}

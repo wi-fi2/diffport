@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int a [ ], int b [ ], int n, int m ) {\n  unordered_map < int, int > countA, countB;\n  for ( int i = 0;\n  i < n;\n  i ++ ) countA [ a [ i ] ] ++;\n  for ( int i = 0;\n  i < m;\n  i ++ ) countB [ b [ i ] ] ++;\n  int res = 0;\n  for ( auto x : countA ) if ( countB . find ( x . first ) != countB . end ( ) ) res += min ( x . second, countB [ x . first ] );\n  return res;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: &mut [i32], b: &mut [i32], n: i32, m: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `a`: `int *` -> `&mut [i32]`\n- `b`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `m`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `res`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `min`: `const int &(const int &, const int &)` - returns the smaller; both arguments have one type\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashMap;\n\nfn f_gold(a: &mut [i32], b: &mut [i32], n: i32, m: i32) -> i32 {\n    let mut countA = HashMap::new();\n    for &x in a.iter() {\n        *countA.entry(x).or_insert(0) += 1;\n    }\n    \n    let mut countB = HashMap::new();\n    for &x in b.iter() {\n        *countB.entry(x).or_insert(0) += 1;\n    }\n\n    let mut res = 0;\n    for (&key, &valueA) in &countA {\n        if let Some(&valueB) = countB.get(&key) {\n            res += std::cmp::min(valueA, valueB);\n        }\n    }\n\n    res\n}\n```",
+ "usage": {
+  "prompt_tokens": 465,
+  "completion_tokens": 185,
+  "total_tokens": 650
+ },
+ "latency_s": 166.88,
+ "time": "2026-12-15T23:33:26Z"
+}

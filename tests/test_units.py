@@ -168,6 +168,12 @@ def test_counterexample_feedback_shows_inputs_and_both_behaviours():
     c.params[0] = ("arr", CType("array", "int"))
     text = counterexample_feedback(c, pool, [{"i": 0, "kind": "panic", "detail": "attempt to add with overflow"}])
     assert "arr = [3, 4], n = 2, x = -1" in text
+    pool.rows.insert(0, [[9] * 50, 50, 1])
+    pool.lines.insert(0, "50 " + "9 " * 50 + "50 1")
+    pool.outs.insert(0, ["0", "50", *["9"] * 50])
+    text = counterexample_feedback(c, pool, [{"i": 0, "kind": "value", "got": ["1", "50", *["9"] * 50]},
+                                             {"i": 1, "kind": "panic", "detail": "boom"}], limit=1)
+    assert "n = 2" in text and "n = 50" not in text  # the smaller failing input is shown first
     assert "returns 7, leaves `arr` = [3, 4]" in text and "panics: attempt to add with overflow" in text
 
 

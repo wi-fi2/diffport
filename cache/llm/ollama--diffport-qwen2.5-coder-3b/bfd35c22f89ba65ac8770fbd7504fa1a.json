@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n, int k ) {\n  int dist_count = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    int j;\n    for ( j = 0;\n    j < n;\n    j ++ ) if ( i != j && arr [ j ] == arr [ i ] ) break;\n    if ( j == n ) dist_count ++;\n    if ( dist_count == k ) return arr [ i ];\n  }\n  return - 1;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32, k: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `k`: `int` -> `i32`\n- `dist_count`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32, k: i32) -> i32 {\n    let mut dist_count = 0;\n    for i in 0..n {\n        let mut j = 0;\n        while j < n && arr[j] != arr[i] {\n            j += 1;\n        }\n        if j == n {\n            dist_count += 1;\n            if dist_count == k {\n                return arr[i];\n            }\n        }\n    }\n    -1\n}\n```",
+ "usage": {
+  "prompt_tokens": 387,
+  "completion_tokens": 118,
+  "total_tokens": 505
+ },
+ "latency_s": 126.35,
+ "time": "2026-12-15T23:00:28Z"
+}

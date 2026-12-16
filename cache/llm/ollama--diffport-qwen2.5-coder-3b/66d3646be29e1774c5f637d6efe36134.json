@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nlong long int f_gold ( int A [ ], int B [ ], int m, int n ) {\n  long long int dp [ n + 1 ] [ m + 1 ];\n  memset ( dp, 0, sizeof ( dp ) );\n  for ( int i = 1;\n  i <= n;\n  i ++ ) for ( int j = i;\n  j <= m;\n  j ++ ) dp [ i ] [ j ] = max ( ( dp [ i - 1 ] [ j - 1 ] + ( A [ j - 1 ] * B [ i - 1 ] ) ), dp [ i ] [ j - 1 ] );\n  return dp [ n ] [ m ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(A: &mut [i32], B: &mut [i32], m: i32, n: i32) -> i64\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `A`: `int *` -> `&mut [i32]`\n- `B`: `int *` -> `&mut [i32]`\n- `m`: `int` -> `i32`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `( A [ j - 1 ] * B [ i - 1 ] )`: int -> long long\nLibrary calls, with the overload clang resolved:\n- `memset`: `void *(void *, int, size_t)` - fills bytes: memset(a, 0, ...) zeroes; memset(a, -1, ...) sets every int to -1\n- `max`: `const long long &(const long long &, const long long &)` - returns the larger; both arguments have one type\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(A: &mut [i32], B: &mut [i32], m: i32, n: i32) -> i64 {\n    let mut dp = vec![vec![0; (m + 1) as usize]; (n + 1) as usize];\n    \n    for i in 1..=n as usize {\n        for j in i..=(m as usize) {\n            dp[i][j] = std::cmp::max(dp[i - 1][j - 1] as i64 + A[j - 1] as i64 * B[i - 1] as i64, dp[i][j - 1] as i64);\n        }\n    }\n    \n    dp[n as usize][m as usize]\n}\n```",
+ "usage": {
+  "prompt_tokens": 555,
+  "completion_tokens": 176,
+  "total_tokens": 731
+ },
+ "latency_s": 163.35,
+ "time": "2026-12-15T22:56:18Z"
+}

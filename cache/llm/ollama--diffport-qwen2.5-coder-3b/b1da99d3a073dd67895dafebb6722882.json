@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int coin [ ], int n, int k ) {\n  sort ( coin, coin + n );\n  int coins_needed = ceil ( 1.0 * n / ( k + 1 ) );\n  int ans = 0;\n  for ( int i = 0;\n  i <= coins_needed - 1;\n  i ++ ) ans += coin [ i ];\n  return ans;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(coin: &mut [i32], n: i32, k: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::cmp;\n\nfn f_gold(coin: &mut [i32], n: i32, k: i32) -> i32 {\n    // Sort the coin array in ascending order\n    coin.sort_unstable();\n\n    // Calculate the number of coins needed\n    let coins_needed = (n as f64 / (k + 1) as f64).ceil() as i32;\n\n    // Initialize the answer to 0\n    let mut ans = 0;\n\n    // Sum up the first `coins_needed` elements in the sorted coin array\n    for i in 0..cmp::min(coins_needed, n) {\n        ans += coin[i];\n    }\n\n    ans\n}\n```",
+ "usage": {
+  "prompt_tokens": 234,
+  "completion_tokens": 158,
+  "total_tokens": 392
+ },
+ "latency_s": 138.08,
+ "time": "2026-12-15T22:27:11Z"
+}

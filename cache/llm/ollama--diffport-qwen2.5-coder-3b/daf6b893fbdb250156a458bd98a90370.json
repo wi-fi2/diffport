@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int lioes [ n ];\n  int maxLen = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) lioes [ i ] = 1;\n  for ( int i = 1;\n  i < n;\n  i ++ ) for ( int j = 0;\n  j < i;\n  j ++ ) if ( arr [ i ] > arr [ j ] && ( arr [ i ] + arr [ j ] ) % 2 != 0 && lioes [ i ] < lioes [ j ] + 1 ) lioes [ i ] = lioes [ j ] + 1;\n  for ( int i = 0;\n  i < n;\n  i ++ ) if ( maxLen < lioes [ i ] ) maxLen = lioes [ i ];\n  return maxLen;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut lioes = vec![1; n as usize];\n    let mut maxLen = 0;\n\n    for i in 1..n as usize {\n        for j in 0..i {\n            if arr[i] > arr[j] && (arr[i] + arr[j]) % 2 != 0 && lioes[j] + 1 > lioes[i] {\n                lioes[i] = lioes[j] + 1;\n            }\n        }\n    }\n\n    for &len in &lioes {\n        if len > maxLen {\n            maxLen = len;\n        }\n    }\n\n    maxLen\n}\n```",
+ "usage": {
+  "prompt_tokens": 342,
+  "completion_tokens": 165,
+  "total_tokens": 507
+ },
+ "latency_s": 119.06,
+ "time": "2026-12-15T23:27:45Z"
+}

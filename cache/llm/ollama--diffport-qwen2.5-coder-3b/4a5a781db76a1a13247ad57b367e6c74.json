@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( int x1, int y1, int x2, int y2 ) {\n  return ( x1 * ( y2 - y1 ) == y1 * ( x2 - x1 ) );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(x1: i32, y1: i32, x2: i32, y2: i32) -> bool\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `x1`: `int` -> `i32`\n- `y1`: `int` -> `i32`\n- `x2`: `int` -> `i32`\n- `y2`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(x1: i32, y1: i32, x2: i32, y2: i32) -> bool {\n    (x1 * (y2 - y1)) == (y1 * (x2 - x1))\n}\n```",
+ "usage": {
+  "prompt_tokens": 265,
+  "completion_tokens": 64,
+  "total_tokens": 329
+ },
+ "latency_s": 122.14,
+ "time": "2026-12-15T23:57:52Z"
+}

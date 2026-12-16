@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int low, int high ) {\n  if ( low > high ) return - 1;\n  int mid = ( low + high ) / 2;\n  if ( arr [ mid ] != mid + 1 ) {\n    if ( mid > 0 && arr [ mid ] == arr [ mid - 1 ] ) return mid;\n    return f_gold ( arr, low, mid - 1 );\n  }\n  return f_gold ( arr, mid + 1, high );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], low: i32, high: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `low`: `int` -> `i32`\n- `high`: `int` -> `i32`\n- `mid`: `int` -> `i32`\nThe function is recursive.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], low: i32, high: i32) -> i32 {\n    if low > high {\n        return -1;\n    }\n    let mid = (low + high) / 2;\n    if arr[mid] != mid + 1 {\n        if mid > 0 && arr[mid] == arr[mid - 1] {\n            return mid;\n        }\n        return f_gold(arr, low, mid - 1);\n    }\n    f_gold(arr, mid + 1, high)\n}\n```",
+ "usage": {
+  "prompt_tokens": 361,
+  "completion_tokens": 123,
+  "total_tokens": 484
+ },
+ "latency_s": 119.16,
+ "time": "2026-12-15T23:28:56Z"
+}

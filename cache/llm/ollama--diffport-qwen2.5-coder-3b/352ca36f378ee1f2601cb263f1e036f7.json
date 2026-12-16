@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\ndouble f_gold ( int side ) {\n  double volume = ( pow ( side, 3 ) / ( 6 * sqrt ( 2 ) ) );\n  return volume;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(side: i32) -> f64\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn pow(x: i32, n: u32) -> f64 {\n    x as f64.powi(n)\n}\n\nfn sqrt(x: f64) -> f64 {\n    x.sqrt()\n}\n\nfn f_gold(side: i32) -> f64 {\n    let side_f = side as f64;\n    (pow(side_f, 3) / (6.0 * sqrt(2.0))) as f64\n}\n```",
+ "usage": {
+  "prompt_tokens": 137,
+  "completion_tokens": 112,
+  "total_tokens": 249
+ },
+ "latency_s": 114.06,
+ "time": "2026-12-15T22:56:28Z"
+}

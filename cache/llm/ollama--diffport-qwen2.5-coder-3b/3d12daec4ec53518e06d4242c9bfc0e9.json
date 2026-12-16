@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int a = ( n / 10 ) * 10;\n  int b = a + 10;\n  return ( n - a > b - n ) ? b : a;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `a`: `int` -> `i32`\n- `b`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32) -> i32 {\n    let a = n / 10 * 10;\n    let b = a + 10;\n    if n - a > b - n {\n        b\n    } else {\n        a\n    }\n}\n```",
+ "usage": {
+  "prompt_tokens": 232,
+  "completion_tokens": 66,
+  "total_tokens": 298
+ },
+ "latency_s": 80.74,
+ "time": "2026-12-15T23:53:50Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string str ) {\n  int one_count = 0, zero_count = 0;\n  int n = str . length ( );\n  for ( int i = 0;\n  i < n;\n  i ++ ) if ( str [ i ] == '1' ) one_count ++;\n  else zero_count ++;\n  if ( one_count % 2 == 0 ) return zero_count;\n  return one_count;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn count_ones(s: &str) -> i32 {\n    s.chars().filter(|&c| c == '1').count() as i32\n}\n\nfn f_gold(str: String) -> i32 {\n    let one_count = count_ones(&str);\n    if one_count % 2 == 0 {\n        str.len() as i32 - one_count\n    } else {\n        one_count\n    }\n}\n```",
+ "usage": {
+  "prompt_tokens": 188,
+  "completion_tokens": 98,
+  "total_tokens": 286
+ },
+ "latency_s": 87.99,
+ "time": "2026-12-15T23:15:07Z"
+}

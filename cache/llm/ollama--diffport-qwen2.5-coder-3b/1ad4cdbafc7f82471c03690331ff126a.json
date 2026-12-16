@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nstring f_gold ( string n ) {\n  string res = n;\n  for ( int j = n . length ( ) - 1;\n  j >= 0;\n  -- j ) res += n [ j ];\n  return res;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: String) -> String\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn reverse_string(s: &str) -> String {\n    s.chars().rev().collect()\n}\n\nfn f_gold(n: String) -> String {\n    reverse_string(&n)\n}\n```",
+ "usage": {
+  "prompt_tokens": 146,
+  "completion_tokens": 42,
+  "total_tokens": 188
+ },
+ "latency_s": 141.61,
+ "time": "2026-12-15T23:32:18Z"
+}

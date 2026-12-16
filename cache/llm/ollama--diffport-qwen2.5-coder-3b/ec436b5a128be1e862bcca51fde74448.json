@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr1 [ ], int arr2 [ ], int n1, int n2 ) {\n  sort ( arr1, arr1 + n1 );\n  sort ( arr2, arr2 + n2 );\n  return arr1 [ n1 - 1 ] * arr2 [ 0 ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr1: &mut [i32], arr2: &mut [i32], n1: i32, n2: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr1`: `int *` -> `&mut [i32]`\n- `arr2`: `int *` -> `&mut [i32]`\n- `n1`: `int` -> `i32`\n- `n2`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `sort`: `void (int *, int *)` - sorts the range ascending in place (unstable)\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr1: &mut [i32], arr2: &mut [i32], n1: i32, n2: i32) -> i32 {\n    // Sort the first array in place\n    arr1.sort_unstable();\n    \n    // Sort the second array in place\n    arr2.sort_unstable();\n    \n    // Return the product of the last element of the first array and the first element of the second array\n    arr1[n1 as usize - 1] * arr2[0]\n}\n```",
+ "usage": {
+  "prompt_tokens": 367,
+  "completion_tokens": 121,
+  "total_tokens": 488
+ },
+ "latency_s": 86.66,
+ "time": "2026-12-16T00:12:38Z"
+}

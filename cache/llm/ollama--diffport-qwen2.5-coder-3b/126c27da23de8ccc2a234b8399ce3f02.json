@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nunsigned int f_gold ( unsigned int n ) {\n  if ( n == 0 ) return 1;\n  return n * f_gold ( n - 1 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: u32) -> u32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `unsigned int` -> `u32`\nUnsigned arithmetic (wraps modulo 2^N in C++; use wrapping_* in Rust where it can wrap):\n- `n * f_gold ( n - 1 )` (unsigned int)\n- `n - 1` (unsigned int)\nThe function is recursive.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn factorial(n: u32) -> u32 {\n    match n {\n        0 => 1,\n        _ => n * factorial(n - 1),\n    }\n}\n\nfn f_gold(n: u32) -> u32 {\n    factorial(n)\n}\n```",
+ "usage": {
+  "prompt_tokens": 247,
+  "completion_tokens": 62,
+  "total_tokens": 309
+ },
+ "latency_s": 101.03,
+ "time": "2026-12-15T23:13:58Z"
+}

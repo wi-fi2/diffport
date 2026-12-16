@@ -79,9 +79,12 @@ def _show_decoded(t: CType, v) -> str:
 
 
 def counterexample_feedback(case: Case, pool, divergences: list[dict], limit: int = 3) -> str:
-    """Inputs where the port and the C++ program disagree, with both behaviours."""
+    """The smallest inputs where the port and the C++ program disagree, with both behaviours.
+
+    Short inputs are easier to reason about and keep the conversation inside a small context window.
+    """
     items = []
-    for dv in divergences[:limit]:
+    for dv in sorted(divergences, key=lambda d: (len(pool.lines[d["i"]]), d["i"]))[:limit]:
         row = pool.rows[dv["i"]]
         args = ", ".join(f"{n} = {show_value(t, v)}" for (n, t), v in zip(case.params, row))
         expected = show_output(case, pool.outs[dv["i"]])

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( int x, int y, int n ) {\n  int dp [ n + 1 ];\n  dp [ 0 ] = false;\n  dp [ 1 ] = true;\n  for ( int i = 2;\n  i <= n;\n  i ++ ) {\n    if ( i - 1 >= 0 and ! dp [ i - 1 ] ) dp [ i ] = true;\n    else if ( i - x >= 0 and ! dp [ i - x ] ) dp [ i ] = true;\n    else if ( i - y >= 0 and ! dp [ i - y ] ) dp [ i ] = true;\n    else dp [ i ] = false;\n  }\n  return dp [ n ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(x: i32, y: i32, n: i32) -> bool\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `x`: `int` -> `i32`\n- `y`: `int` -> `i32`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `false`: bool -> int\n- `true`: bool -> int\n- `dp [ i - 1 ]`: int -> bool\n- `dp [ i - x ]`: int -> bool\n- `dp [ i - y ]`: int -> bool\n- `dp [ n ]`: int -> bool\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(x: i32, y: i32, n: i32) -> bool {\n    let mut dp = vec![false; (n + 1) as usize];\n    dp[0] = false;\n    dp[1] = true;\n\n    for i in 2..=n {\n        if i - 1 >= 0 && !dp[(i - 1) as usize] {\n            dp[i as usize] = true;\n        } else if i - x >= 0 && !dp[(i - x) as usize] {\n            dp[i as usize] = true;\n        } else if i - y >= 0 && !dp[(i - y) as usize] {\n            dp[i as usize] = true;\n        } else {\n            dp[i as usize] = false;\n        }\n    }\n\n    dp[n as usize]\n}\n```",
+ "usage": {
+  "prompt_tokens": 444,
+  "completion_tokens": 190,
+  "total_tokens": 634
+ },
+ "latency_s": 117.11,
+ "time": "2026-12-15T23:02:50Z"
+}

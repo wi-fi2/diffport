@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int result = 0;\n  for ( int i = 2;\n  i <= sqrt ( n );\n  i ++ ) {\n    if ( n % i == 0 ) {\n      if ( i == ( n / i ) ) result += i;\n      else result += ( i + n / i );\n    }\n  }\n  return ( result + n + 1 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn is_prime(num: i32) -> bool {\n    if num <= 1 {\n        return false;\n    }\n    for i in 2..=((num as f64).sqrt() as i32) {\n        if num % i == 0 {\n            return false;\n        }\n    }\n    true\n}\n\nfn f_gold(n: i32) -> i32 {\n    let mut result = 0;\n    for i in 2..n {\n        if n % i == 0 && is_prime(i) {\n            if i == (n / i) {\n                result += i;\n            } else {\n                result += (i + n / i);\n            }\n        }\n    }\n    result + n + 1\n}\n```",
+ "usage": {
+  "prompt_tokens": 188,
+  "completion_tokens": 169,
+  "total_tokens": 357
+ },
+ "latency_s": 122.98,
+ "time": "2026-12-15T22:37:29Z"
+}

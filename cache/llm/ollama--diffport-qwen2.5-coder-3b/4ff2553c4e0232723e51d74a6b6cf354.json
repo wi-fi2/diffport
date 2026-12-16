@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int msis [ n ], msds [ n ];\n  int max_sum = INT_MIN;\n  msis [ 0 ] = arr [ 0 ];\n  for ( int i = 1;\n  i < n;\n  i ++ ) if ( arr [ i ] > arr [ i - 1 ] ) msis [ i ] = msis [ i - 1 ] + arr [ i ];\n  else msis [ i ] = arr [ i ];\n  msds [ n - 1 ] = arr [ n - 1 ];\n  for ( int i = n - 2;\n  i >= 0;\n  i -- ) if ( arr [ i ] > arr [ i + 1 ] ) msds [ i ] = msds [ i + 1 ] + arr [ i ];\n  else msds [ i ] = arr [ i ];\n  for ( int i = 0;\n  i < n;\n  i ++ ) if ( max_sum < ( msis [ i ] + msds [ i ] - arr [ i ] ) ) max_sum = msis [ i ] + msds [ i ] - arr [ i ];\n  return max_sum;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut msis = vec![0; n as usize];\n    let mut msds = vec![0; n as usize];\n\n    msis[0] = arr[0];\n\n    for i in 1..n as usize {\n        if arr[i] > arr[i - 1] {\n            msis[i] = msis[i - 1] + arr[i];\n        } else {\n            msis[i] = arr[i];\n        }\n    }\n\n    msds[n as usize - 1] = arr[n as usize - 1];\n\n    for i in (0..n as usize).rev() {\n        if arr[i] > arr[i + 1] {\n            msds[i] = msds[i + 1] + arr[i];\n        } else {\n            msds[i] = arr[i];\n        }\n    }\n\n    let mut max_sum = i32::MIN;\n\n    for i in 0..n as usize {\n        if max_sum < (msis[i] + msds[i] - arr[i]) {\n            max_sum = msis[i] + msds[i] - arr[i];\n        }\n    }\n\n    max_sum\n}\n```",
+ "usage": {
+  "prompt_tokens": 402,
+  "completion_tokens": 274,
+  "total_tokens": 676
+ },
+ "latency_s": 72.77,
+ "time": "2026-12-16T00:10:45Z"
+}

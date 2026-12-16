@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( unsigned int n ) {\n  int res = 1;\n  for ( int i = 0;\n  i < n;\n  ++ i ) {\n    res *= ( 2 * n - i );\n    res /= ( i + 1 );\n  }\n  return res / ( n + 1 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: u32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `unsigned int` -> `u32`\n- `res`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `i`: int -> unsigned int\n- `res / ( n + 1 )`: unsigned int -> int\n- `res`: int -> unsigned int\nUnsigned arithmetic (wraps modulo 2^N in C++; use wrapping_* in Rust where it can wrap):\n- `2 * n - i` (unsigned int)\n- `2 * n` (unsigned int)\n- `n + 1` (unsigned int)\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: u32) -> i32 {\n    let mut res = 1;\n    for i in 0..n {\n        res = res.wrapping_mul(2 * n - i).wrapping_div(i + 1);\n    }\n    res.wrapping_div(n + 1)\n}\n```",
+ "usage": {
+  "prompt_tokens": 356,
+  "completion_tokens": 71,
+  "total_tokens": 427
+ },
+ "latency_s": 127.79,
+ "time": "2026-12-15T22:25:10Z"
+}

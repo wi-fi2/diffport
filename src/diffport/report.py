@@ -44,6 +44,8 @@ def summarize(rows: list[dict]) -> dict:
             "llm_calls": sum(r["llm_calls"] for r in rs), "repaired_turns": sum(r["turns"] for r in rs),
             "clippy_warnings": sum(r["n_warnings"] for r in rs), "unsafe": sum(r["unsafe"] for r in rs),
             "main_divergence_kind": dict(kinds),
+            "verified_but_fails_dataset_tests": sum(1 for r in rs if r["verified"] and r["dataset_pass"] < r["dataset_total"]),
+            "unchanged_repair_turns": sum(r.get("unchanged_turns", 0) for r in rs),
         }
     for a, b in COMPARISONS:
         if a not in out["arms"] or b not in out["arms"]:

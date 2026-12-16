@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string str ) {\n  int len = str . size ( );\n  bool oneSeen = 0;\n  int count = 0;\n  for ( int i = 0;\n  i < len;\n  i ++ ) {\n    if ( str [ i ] == '1' && oneSeen == 1 ) if ( str [ i - 1 ] == '0' ) count ++;\n    if ( str [ i ] == '1' && oneSeen == 0 ) {\n      oneSeen = 1;\n      continue;\n    }\n    if ( str [ i ] != '0' && str [ i ] != '1' ) oneSeen = 0;\n  }\n  return count;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashSet;\n\nfn f_gold(str: String) -> i32 {\n    let mut one_seen = false;\n    let mut count = 0;\n    let chars: Vec<char> = str.chars().collect();\n\n    for (i, &c) in chars.iter().enumerate() {\n        if c == '1' && one_seen {\n            if i > 0 && chars[i - 1] == '0' {\n                count += 1;\n            }\n        } else if c == '1' && !one_seen {\n            one_seen = true;\n            continue;\n        }\n\n        if !(c == '0' || c == '1') {\n            one_seen = false;\n        }\n    }\n\n    count\n}\n```",
+ "usage": {
+  "prompt_tokens": 248,
+  "completion_tokens": 159,
+  "total_tokens": 407
+ },
+ "latency_s": 196.08,
+ "time": "2026-12-15T22:43:18Z"
+}
