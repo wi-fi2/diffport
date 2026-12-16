@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  if ( n < 0 ) return 0;\n  if ( n <= 1 ) return 1;\n  double digits = 0;\n  for ( int i = 2;\n  i <= n;\n  i ++ ) digits += log10 ( i );\n  return floor ( digits ) + 1;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn log10(x: i32) -> f64 {\n    x.log10() as f64\n}\n\nfn floor(x: f64) -> i32 {\n    x.floor() as i32\n}\n\nfn f_gold(n: i32) -> i32 {\n    if n < 0 { return 0; }\n    if n <= 1 { return 1; }\n\n    let mut digits = 0.0;\n    for i in 2..=n {\n        digits += log10(i);\n    }\n\n    floor(digits) + 1\n}\n```",
+ "usage": {
+  "prompt_tokens": 176,
+  "completion_tokens": 139,
+  "total_tokens": 315
+ },
+ "latency_s": 107.29,
+ "time": "2026-12-16T02:46:22Z"
+}

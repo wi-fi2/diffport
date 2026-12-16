@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string n ) {\n  string num = n;\n  int dec_value = 0;\n  int base = 1;\n  int len = num . length ( );\n  for ( int i = len - 1;\n  i >= 0;\n  i -- ) {\n    if ( num [ i ] == '1' ) dec_value += base;\n    base = base * 2;\n  }\n  return dec_value;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: String) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `string` -> `String`\n- `num`: `string` -> `String`\n- `dec_value`: `int` -> `i32`\n- `base`: `int` -> `i32`\n- `len`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `num . length ( )`: size_t (unsigned long) -> int\n- `num [ i ]`: char -> int\n- `i`: int -> size_t (unsigned long)\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: String) -> i32 {\n    let mut num = n;\n    let len = num.len() as i32;\n    let mut dec_value = 0;\n    let mut base = 1;\n\n    for i in (0..len).rev() {\n        if num.chars().nth(i as usize).unwrap() == '1' {\n            dec_value += base;\n        }\n        base *= 2;\n    }\n\n    dec_value\n}\n```",
+ "usage": {
+  "prompt_tokens": 364,
+  "completion_tokens": 103,
+  "total_tokens": 467
+ },
+ "latency_s": 50.81,
+ "time": "2026-12-16T03:37:20Z"
+}

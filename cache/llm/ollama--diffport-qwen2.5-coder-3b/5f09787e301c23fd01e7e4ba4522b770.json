@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  queue < int > q;\n  sort ( arr, arr + n );\n  q . push ( arr [ 0 ] );\n  for ( int i = 1;\n  i < n;\n  i ++ ) {\n    int now = q . front ( );\n    if ( arr [ i ] >= 2 * now ) q . pop ( );\n    q . push ( arr [ i ] );\n  }\n  return q . size ( );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `now`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `q . size ( )`: size_t (unsigned long) -> int\nLibrary calls, with the overload clang resolved:\n- `sort`: `void (int *, int *)` - sorts the range ascending in place (unstable)\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::VecDeque;\n\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut q = VecDeque::new();\n    arr.sort_unstable(); // Sorts the array in place\n\n    if n > 0 {\n        q.push_back(arr[0]);\n    }\n\n    for i in 1..n as usize {\n        let now = *q.front().unwrap();\n        if arr[i] >= 2 * now {\n            q.pop_front();\n        }\n        q.push_back(arr[i]);\n    }\n\n    q.len() as i32\n}\n```",
+ "usage": {
+  "prompt_tokens": 411,
+  "completion_tokens": 135,
+  "total_tokens": 546
+ },
+ "latency_s": 87.92,
+ "time": "2026-12-16T01:10:57Z"
+}

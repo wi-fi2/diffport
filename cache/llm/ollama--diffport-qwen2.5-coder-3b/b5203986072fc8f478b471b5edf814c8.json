@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string tree, int k ) {\n  int level = - 1;\n  int product = 1;\n  int n = tree . length ( );\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    if ( tree [ i ] == '(' ) level ++;\n    else if ( tree [ i ] == ')' ) level --;\n    else {\n      if ( level == k ) product *= ( tree [ i ] - '0' );\n    }\n  }\n  return product;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(tree: String, k: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `tree`: `string` -> `String`\n- `k`: `int` -> `i32`\n- `level`: `int` -> `i32`\n- `product`: `int` -> `i32`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `tree . length ( )`: size_t (unsigned long) -> int\n- `tree [ i ]`: char -> int\n- `i`: int -> size_t (unsigned long)\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(tree: String, k: i32) -> i32 {\n    let mut level = -1;\n    let mut product = 1;\n    let n = tree.len() as i32; // Convert size_t to i32\n\n    for i in 0..n {\n        match tree.chars().nth(i).unwrap() {\n            '(' => level += 1,\n            ')' => level -= 1,\n            _ => {\n                if level == k {\n                    product *= (tree.chars().nth(i).unwrap() as i32 - '0' as i32);\n                }\n            }\n        }\n    }\n\n    product\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0308]: mismatched types\n --> main.rs:7:32\n  |\n7 |         match tree.chars().nth(i).unwrap() {\n  |                            --- ^ expected `usize`, found `i32`\n  |                            |\n  |                            arguments to this method are incorrect\n  |\nnote: method defined here\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:388:7\nhelp: you can convert an `i32` to a `usize` and panic if the converted value doesn't fit\n  |\n7 |         match tree.chars().nth(i.try_into().unwrap()).unwrap() {\n  |                                 ++++++++++++++++++++\n\n\n\nerror[E0308]: mismatched types\n  --> main.rs:12:50\n   |\n12 |                     product *= (tree.chars().nth(i).unwrap() as i32 - '0' as i32);\n   |                                              --- ^ expected `usize`, found `i32`\n   |                                              |\n   |                                              arguments to this method are incorrect\n   |\nnote: method defined here\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:388:7\nhelp: you can convert an `i32` to a `usize` and panic if the converted value doesn't fit\n   |\n12 |                     product *= (tree.chars().nth(i.try_into().unwrap()).unwrap() as i32 - '0' as i32);\n   |                                                   ++++++++++++++++++++\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nuse std::char;\n\nfn f_gold(tree: String, k: i32) -> i32 {\n    let mut level = -1;\n    let mut product = 1;\n    let n = tree.len() as i32; // Convert size_t to i32\n\n    for i in 0..n {\n        match tree.chars().nth(i).unwrap() {\n            '(' => level += 1,\n            ')' => level -= 1,\n            _ => {\n                if level == k {\n                    product *= (tree.chars().nth(i).unwrap() as i32 - '0' as i32);\n                }\n            }\n        }\n    }\n\n    product\n}\n```",
+ "usage": {
+  "prompt_tokens": 969,
+  "completion_tokens": 148,
+  "total_tokens": 1117
+ },
+ "latency_s": 161.08,
+ "time": "2026-12-16T04:11:03Z"
+}

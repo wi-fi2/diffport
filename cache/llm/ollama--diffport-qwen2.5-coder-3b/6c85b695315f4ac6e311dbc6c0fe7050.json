@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int * dp = new int [ n + 1 ];\n  dp [ 0 ] = 0;\n  dp [ 1 ] = 1;\n  dp [ 2 ] = 2;\n  dp [ 3 ] = 3;\n  for ( int i = 4;\n  i <= n;\n  i ++ ) {\n    dp [ i ] = i;\n    for ( int x = 1;\n    x <= ceil ( sqrt ( i ) );\n    x ++ ) {\n      int temp = x * x;\n      if ( temp > i ) break;\n      else dp [ i ] = min ( dp [ i ], 1 + dp [ i - temp ] );\n    }\n  }\n  int res = dp [ n ];\n  delete [ ] dp;\n  return res;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `dp`: `int *` -> `&mut [i32]`\n- `i`: `int` -> `i32`\n- `x`: `int` -> `i32`\n- `temp`: `int` -> `i32`\n- `res`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `n + 1`: int -> unsigned long\n- `x`: int -> double\nLibrary calls, with the overload clang resolved:\n- `ceil`: `double (double)` - returns a floating value\n- `sqrt`: `double (int) noexcept` - returns double (float for a float argument)\n- `min`: `const int &(const int &, const int &)` - returns the smaller; both arguments have one type\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::cmp;\n\nfn f_gold(n: i32) -> i32 {\n    let mut dp = vec![0; n as usize + 1];\n    dp[0] = 0;\n    dp[1] = 1;\n    dp[2] = 2;\n    dp[3] = 3;\n\n    for i in 4..=n {\n        dp[i as usize] = i;\n        let sqrt_i = (i as f64).sqrt() as i32;\n        for x in 1..=sqrt_i {\n            let temp = x * x;\n            if temp > i { break; }\n            dp[i as usize] = cmp::min(dp[i as usize], 1 + dp[(i - temp) as usize]);\n        }\n    }\n\n    dp[n as usize]\n}\n```",
+ "usage": {
+  "prompt_tokens": 507,
+  "completion_tokens": 180,
+  "total_tokens": 687
+ },
+ "latency_s": 80.45,
+ "time": "2026-12-16T02:52:58Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( int a, int b, int c, int d ) {\n  int sum = a * a + b * b + c * c;\n  if ( d * d == sum ) return true;\n  else return false;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: i32, b: i32, c: i32, d: i32) -> bool\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `a`: `int` -> `i32`\n- `b`: `int` -> `i32`\n- `c`: `int` -> `i32`\n- `d`: `int` -> `i32`\n- `sum`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(a: i32, b: i32, c: i32, d: i32) -> bool {\n    let sum = a * a + b * b + c * c;\n    d * d == sum\n}\n```",
+ "usage": {
+  "prompt_tokens": 274,
+  "completion_tokens": 59,
+  "total_tokens": 333
+ },
+ "latency_s": 41.63,
+ "time": "2026-12-16T03:04:25Z"
+}

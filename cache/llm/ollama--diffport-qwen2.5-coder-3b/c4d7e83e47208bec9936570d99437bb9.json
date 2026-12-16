@@ -1,0 +1,43 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int low, int high ) {\n  if ( high >= low ) {\n    int mid = ( low + high ) / 2;\n    if ( mid == arr [ mid ] ) return mid;\n    if ( mid > arr [ mid ] ) return f_gold ( arr, ( mid + 1 ), high );\n    else return f_gold ( arr, low, ( mid - 1 ) );\n  }\n  return - 1;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], low: i32, high: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `low`: `int` -> `i32`\n- `high`: `int` -> `i32`\n- `mid`: `int` -> `i32`\nThe function is recursive.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(arr: &mut [i32], low: i32, high: i32) -> i32 {\n    if high >= low {\n        let mid = (low + high) / 2;\n        if mid == arr[mid] {\n            return mid;\n        }\n        if mid > arr[mid] {\n            return f_gold(arr, mid + 1, high);\n        } else {\n            return f_gold(arr, low, mid - 1);\n        }\n    }\n    -1\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:4:23\n  |\n4 |         if mid == arr[mid] {\n  |                       ^^^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:7:22\n  |\n7 |         if mid > arr[mid] {\n  |                      ^^^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(arr: &mut [i32], low: i32, high: i32) -> i32 {\n    if high >= low {\n        let mid = (low + high) / 2;\n        if mid as usize == arr.len() || mid < 0 {\n            return -1; // Handle out-of-bounds case\n        }\n        if arr[mid] == mid as i32 {\n            return mid;\n        }\n        if mid > arr[mid] {\n            return f_gold(arr, (mid + 1) as i32, high);\n        } else {\n            return f_gold(arr, low, (mid - 1) as i32);\n        }\n    }\n    -1\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:7:16\n  |\n7 |         if arr[mid] == mid as i32 {\n  |                ^^^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n  --> main.rs:10:22\n   |\n10 |         if mid > arr[mid] {\n   |                      ^^^ slice indices are of type `usize` or ranges of `usize`\n   |\n   = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n   |\n   = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n   |\n   = note: `std::slice::SliceIndex<[T]>`\n   = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], low: i32, high: i32) -> i32 {\n    if high >= low {\n        let mid = (low + high) / 2;\n        if mid as usize == arr.len() || mid < 0 {\n            return -1; // Handle out-of-bounds case\n        }\n        if arr[mid] == mid as i32 {\n            return mid;\n        }\n        if mid > arr[mid] {\n            return f_gold(arr, (mid + 1) as i32, high);\n        } else {\n            return f_gold(arr, low, (mid - 1) as i32);\n        }\n    }\n    -1\n}\n```",
+ "usage": {
+  "prompt_tokens": 1834,
+  "completion_tokens": 160,
+  "total_tokens": 1994
+ },
+ "latency_s": 29.28,
+ "time": "2026-12-16T05:41:45Z"
+}

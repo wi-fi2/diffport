@@ -114,11 +114,15 @@ RUST_FLAGS = ["--edition", "2021", "-C", "overflow-checks=on", "-C", "opt-level=
 
 
 def build_rust(source: str, out: Path) -> tuple[bool, list[dict]]:
-    """rustc via clippy-driver: one pass compiles and lints. Returns (built, diagnostics)."""
-    src = out.with_suffix(".rs")
-    src.write_text(source)
-    proc = subprocess.run([find_clippy(), *RUST_FLAGS, str(src), "-o", str(out)],
-                          capture_output=True, text=True, timeout=300)
+    """rustc via clippy-driver: one pass compiles and lints. Returns (built, diagnostics).
+
+    It runs inside the output directory on a relative `main.rs`, so error messages and panic
+    locations say `main.rs:3:5` wherever the work directory is: prompts that quote them stay
+    identical across machines, and the response cache replays.
+    """
+    (out.parent / "main.rs").write_text(source)
+    proc = subprocess.run([find_clippy(), *RUST_FLAGS, "main.rs", "-o", out.name],
+                          capture_output=True, text=True, timeout=300, cwd=out.parent)
     diags = []
     for line in proc.stderr.splitlines():
         if line.startswith("{"):

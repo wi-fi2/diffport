@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n, int a, int b, int c ) {\n  int dp [ n + 1 ];\n  memset ( dp, - 1, sizeof ( dp ) );\n  dp [ 0 ] = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    if ( dp [ i ] != - 1 ) {\n      if ( i + a <= n ) dp [ i + a ] = max ( dp [ i ] + 1, dp [ i + a ] );\n      if ( i + b <= n ) dp [ i + b ] = max ( dp [ i ] + 1, dp [ i + b ] );\n      if ( i + c <= n ) dp [ i + c ] = max ( dp [ i ] + 1, dp [ i + c ] );\n    }\n  }\n  return dp [ n ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32, a: i32, b: i32, c: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `a`: `int` -> `i32`\n- `b`: `int` -> `i32`\n- `c`: `int` -> `i32`\n- `i`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `memset`: `void *(void *, int, size_t)` - fills bytes: memset(a, 0, ...) zeroes; memset(a, -1, ...) sets every int to -1\n- `max`: `const int &(const int &, const int &)` - returns the larger; both arguments have one type\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(n: i32, a: i32, b: i32, c: i32) -> i32 {\n    let mut dp = vec![i32::MIN; (n + 1) as usize];\n    dp[0] = 0;\n\n    for i in 0..=n {\n        if dp[i as usize] != i32::MIN {\n            if i + a <= n { dp[(i + a) as usize] = max(dp[i as usize], dp[(i + a) as usize] + 1); }\n            if i + b <= n { dp[(i + b) as usize] = max(dp[i as usize], dp[(i + b) as usize] + 1); }\n            if i + c <= n { dp[(i + c) as usize] = max(dp[i as usize], dp[(i + c) as usize] + 1); }\n        }\n    }\n\n    dp[n as usize]\n}\n\nfn max(a: i32, b: i32) -> i32 {\n    if a > b { a } else { b }\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code compiles, but on these inputs it behaves differently from the C++ function:\n\n- Input: n = 4, a = 73, b = 1, c = 59\n  C++ returns 4\n  Your Rust returns 0\n- Input: n = 92, a = 29, b = 1, c = 5\n  C++ returns 92\n  Your Rust returns 18\n- Input: n = 4, a = 65, b = 81, c = 5\n  C++ returns -1\n  Your Rust returns -2147483648\n(27 more failing inputs not shown.)\n\nFix the translation so it matches the C++ behaviour on every input, and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "The issue arises because the `dp` array is initialized to `-1`, which causes the first condition `if (dp[i] != -1)` to always be true for all `i`. This results in unnecessary updates to the `dp` array, leading to incorrect values.\n\nTo fix this, we should initialize the `dp` array with a default value that is not equal to `-1`, such as `0`. Here's the corrected code:\n\n```rust\nfn f_gold(n: i32, a: i32, b: i32, c: i32) -> i32 {\n    let mut dp = vec![0; (n + 1) as usize];\n    dp[0] = 0;\n\n    for i in 0..=n {\n        if dp[i as usize] != 0 { // Use 0 instead of -1\n            if i + a <= n { dp[(i + a) as usize] = max(dp[i as usize], dp[(i + a) as usize] + 1); }\n            if i + b <= n { dp[(i + b) as usize] = max(dp[i as usize], dp[(i + b) as usize] + 1); }\n            if i + c <= n { dp[(i + c) as usize] = max(dp[i as usize], dp[(i + c) as usize] + 1); }\n        }\n    }\n\n    dp[n as usize]\n}\n\nfn max(a: i32, b: i32) -> i32 {\n    if a > b { a } else { b }\n}\n```\n\nThis change ensures that the `dp` array is initialized with a value that does not affect the logic of the function. Now, the Rust code should match the C++ behavior on all inputs.",
+ "usage": {
+  "prompt_tokens": 934,
+  "completion_tokens": 382,
+  "total_tokens": 1316
+ },
+ "latency_s": 83.79,
+ "time": "2026-12-16T02:28:07Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int * jumps = new int [ n ];\n  int min;\n  jumps [ n - 1 ] = 0;\n  for ( int i = n - 2;\n  i >= 0;\n  i -- ) {\n    if ( arr [ i ] == 0 ) jumps [ i ] = INT_MAX;\n    else if ( arr [ i ] >= n - i - 1 ) jumps [ i ] = 1;\n    else {\n      min = INT_MAX;\n      for ( int j = i + 1;\n      j < n && j <= arr [ i ] + i;\n      j ++ ) {\n        if ( min > jumps [ j ] ) min = jumps [ j ];\n      }\n      if ( min != INT_MAX ) jumps [ i ] = min + 1;\n      else jumps [ i ] = min;\n    }\n  }\n  return jumps [ 0 ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut jumps = vec![0; n as usize];\n    let mut min;\n\n    for i in (0..n as usize).rev() {\n        if arr[i] == 0 {\n            jumps[i] = std::i32::MAX;\n        } else if arr[i] >= n - i - 1 {\n            jumps[i] = 1;\n        } else {\n            min = std::i32::MAX;\n            for j in (i + 1)..(n as usize).min(i as usize + arr[i] as usize) {\n                if jumps[j] < min {\n                    min = jumps[j];\n                }\n            }\n            if min != std::i32::MAX {\n                jumps[i] = min + 1;\n            } else {\n                jumps[i] = min;\n            }\n        }\n    }\n\n    jumps[0]\n}\n```",
+ "usage": {
+  "prompt_tokens": 341,
+  "completion_tokens": 210,
+  "total_tokens": 551
+ },
+ "latency_s": 64.44,
+ "time": "2026-12-16T02:32:47Z"
+}

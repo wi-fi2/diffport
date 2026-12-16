@@ -145,6 +145,11 @@ def cmd_study(args) -> int:
                  "seed": args.seed,
                  "n_requested": args.n, "requests_sent": llm.calls, "extra": llm.extra, "max_tokens": llm.max_tokens,
                  "temperature": llm.temperature})
+    if args.prune_cache and not info["stopped"]:
+        stale = [p for p in (llm.cache_dir / llm.slug).glob("*.json") if p not in llm.used]
+        for p in stale:
+            p.unlink()
+        info["pruned_cache_entries"] = len(stale)
     summary = summarize(load(out))
     (out.parent / "summary.json").write_text(json.dumps({"run": info, **summary}, indent=1))
     (out.parent / "summary.md").write_text(markdown(summary, args.k_eval))
@@ -227,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--min-interval", type=float, default=0.0, help="seconds between requests")
     s.add_argument("--extra", default="", help="JSON merged into each request, e.g. reasoning settings")
     s.add_argument("--cache", default="cache/llm")
+    s.add_argument("--prune-cache", action="store_true", help="delete this model's cached responses the run did not use")
     s.add_argument("--out", default="")
 
     s = sub.add_parser("report", help="summarize a runs.jsonl")

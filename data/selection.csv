@@ -32,7 +32,7 @@ CHECK_ARRAY_CONTAINS_CONTIGUOUS_INTEGERS_DUPLICATES_ALLOWED_1,eligible,,100,{}
 CHECK_ARRAY_MAJORITY_ELEMENT,eligible,,100,{}
 CHECK_ARRAY_REPRESENTS_INORDER_BINARY_SEARCH_TREE_NOT,eligible,,100,{}
 CHECK_CHARACTERS_GIVEN_STRING_CAN_REARRANGED_FORM_PALINDROME_1,eligible,,100,{}
-CHECK_DIVISIBILITY_BINARY_STRING_2K,dropped,dataset tests invalid on the gold program: crash (4),0,{}
+CHECK_DIVISIBILITY_BINARY_STRING_2K,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (4),0,{}
 CHECK_DIVISIBILITY_LARGE_NUMBER_999,eligible,,100,{}
 CHECK_EXIST_TWO_ELEMENTS_ARRAY_WHOSE_SUM_EQUAL_SUM_REST_ARRAY,eligible,,100,{}
 CHECK_GIVEN_CIRCLE_LIES_COMPLETELY_INSIDE_RING_FORMED_TWO_CONCENTRIC_CIRCLES,eligible,,100,{}
@@ -152,7 +152,7 @@ COUNT_TRAILING_ZEROES_FACTORIAL_NUMBER,eligible,,100,{}
 COUNT_WAYS_BUILD_STREET_GIVEN_CONSTRAINTS,dropped,dataset tests invalid on the gold program: ub: signed integer overflow (7),0,{}
 COUNT_WAYS_DIVIDE_CIRCLE_USING_N_NON_INTERSECTING_CHORDS,unsupported,clang rejects the source: variable-sized object may not be initialized,0,
 COUNT_WORDS_APPEAR_EXACTLY_TWO_TIMES_ARRAY_WORDS,unsupported,type 'string',0,
-COUNT_WORDS_WHOSE_TH_LETTER_EITHER_1_TH_TH_I1_TH_LETTER_GIVEN_WORD,dropped,dataset tests invalid on the gold program: crash (7),0,{}
+COUNT_WORDS_WHOSE_TH_LETTER_EITHER_1_TH_TH_I1_TH_LETTER_GIVEN_WORD,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (7),0,{}
 C_PROGRAM_CONCATENATE_STRING_GIVEN_NUMBER_TIMES,eligible,,100,{}
 C_PROGRAM_FACTORIAL_NUMBER,eligible,,100,{}
 C_PROGRAM_FACTORIAL_NUMBER_1,dropped,dataset tests invalid on the gold program: ub: signed integer overflow (9),0,{}
@@ -168,7 +168,7 @@ DICE_THROW_PROBLEM,dropped,dataset tests invalid on the gold program: ub: signed
 DICE_THROW_PROBLEM_1,dropped,dataset tests invalid on the gold program: ub: signed integer overflow (2),0,{}
 DIFFERENCE_BETWEEN_HIGHEST_AND_LEAST_FREQUENCIES_IN_AN_ARRAY,eligible,,100,{}
 DIFFERENCE_BETWEEN_HIGHEST_AND_LEAST_FREQUENCIES_IN_AN_ARRAY_1,eligible,,100,{}
-DIFFERENCE_MAXIMUM_SUM_MINIMUM_SUM_N_M_ELEMENTSIN_REVIEW,dropped,dataset tests invalid on the gold program: crash (5),0,{}
+DIFFERENCE_MAXIMUM_SUM_MINIMUM_SUM_N_M_ELEMENTSIN_REVIEW,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (5),0,{}
 DIFFERENT_WAYS_SUM_N_USING_NUMBERS_GREATER_EQUAL_M,dropped,dataset tests invalid on the gold program: ub: out of bounds (5),0,{}
 DISCRETE_LOGARITHM_FIND_INTEGER_K_AK_CONGRUENT_MODULO_B,eligible,,100,{}
 DISTRIBUTING_ITEMS_PERSON_CANNOT_TAKE_TWO_ITEMS_TYPE,eligible,,100,{}
@@ -186,7 +186,7 @@ DYNAMIC_PROGRAMMING_SET_10_0_1_KNAPSACK_PROBLEM,eligible,,100,"{""timeout"": 15}
 DYNAMIC_PROGRAMMING_SET_11_EGG_DROPPING_PUZZLE_1,eligible,,100,{}
 DYNAMIC_PROGRAMMING_SET_13_CUTTING_A_ROD,eligible,,100,{}
 DYNAMIC_PROGRAMMING_SET_14_MAXIMUM_SUM_INCREASING_SUBSEQUENCE,dropped,dataset tests invalid on the gold program: ub: other (1),0,{}
-DYNAMIC_PROGRAMMING_SET_15_LONGEST_BITONIC_SUBSEQUENCE,dropped,dataset tests invalid on the gold program: crash (1),0,{}
+DYNAMIC_PROGRAMMING_SET_15_LONGEST_BITONIC_SUBSEQUENCE,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (1),0,{}
 DYNAMIC_PROGRAMMING_SET_28_MINIMUM_INSERTIONS_TO_FORM_A_PALINDROME,eligible,,100,"{""timeout"": 1}"
 DYNAMIC_PROGRAMMING_SET_36_CUT_A_ROPE_TO_MAXIMIZE_PRODUCT_1,dropped,dataset tests invalid on the gold program: ub: signed integer overflow (3),0,{}
 DYNAMIC_PROGRAMMING_SET_37_BOOLEAN_PARENTHESIZATION_PROBLEM,unsupported,argument form 'arr0',0,
@@ -214,7 +214,7 @@ FIND_A_ROTATION_WITH_MAXIMUM_HAMMING_DISTANCE,eligible,,100,{}
 FIND_A_TRIPLET_THAT_SUM_TO_A_GIVEN_VALUE,eligible,,100,{}
 FIND_A_TRIPLET_THAT_SUM_TO_A_GIVEN_VALUE_1,eligible,,100,{}
 FIND_A_TRIPLET_THAT_SUM_TO_A_GIVEN_VALUE_2,eligible,,100,{}
-FIND_BITONIC_POINT_GIVEN_BITONIC_SEQUENCE,dropped,dataset tests invalid on the gold program: crash (3),0,{}
+FIND_BITONIC_POINT_GIVEN_BITONIC_SEQUENCE,dropped,"dataset tests invalid on the gold program: asan: heap-buffer-overflow (2), asan: other (1)",0,{}
 FIND_EQUAL_POINT_STRING_BRACKETS,eligible,,100,{}
 FIND_EXPRESSION_DUPLICATE_PARENTHESIS_NOT,eligible,,100,"{""asan: SEGV"": 68, ""timeout"": 3, ""ub: null pointer"": 15}"
 FIND_FIRST_NATURAL_NUMBER_WHOSE_FACTORIAL_DIVISIBLE_X,dropped,dataset tests invalid on the gold program: ub: signed integer overflow (8),0,{}
@@ -298,7 +298,7 @@ FIND_WHETHER_GIVEN_INTEGER_POWER_3_NOT,eligible,,100,"{""ub: division by zero"":
 FIRST_ELEMENT_OCCURRING_K_TIMES_ARRAY,eligible,,100,{}
 FIRST_UPPERCASE_LETTER_IN_A_STRING_ITERATIVE_AND_RECURSIVE,eligible,,100,{}
 FIRST_UPPERCASE_LETTER_IN_A_STRING_ITERATIVE_AND_RECURSIVE_1,eligible,,100,"{""crash"": 110, ""unstable: -O0 and -O2 disagree"": 3}"
-FLOOR_IN_A_SORTED_ARRAY,dropped,dataset tests invalid on the gold program: crash (1),0,{}
+FLOOR_IN_A_SORTED_ARRAY,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (1),0,{}
 FLOOR_IN_A_SORTED_ARRAY_1,eligible,,100,{}
 FORM_MINIMUM_NUMBER_FROM_GIVEN_SEQUENCE_1,eligible,,100,{}
 FORM_SMALLEST_NUMBER_USING_ONE_SWAP_OPERATION,eligible,,100,{}
@@ -328,7 +328,7 @@ HOW_TO_TURN_OFF_A_PARTICULAR_BIT_IN_A_NUMBER,dropped,dataset tests invalid on th
 HYPERCUBE_GRAPH,dropped,dataset tests invalid on the gold program: ub: signed integer overflow (9),0,{}
 INTEGER_POSITIVE_VALUE_POSITIVE_NEGATIVE_VALUE_ARRAY,eligible,,100,{}
 INTEGER_POSITIVE_VALUE_POSITIVE_NEGATIVE_VALUE_ARRAY_1,eligible,,100,"{""ub: division by zero"": 5}"
-K_NUMBERS_DIFFERENCE_MAXIMUM_MINIMUM_K_NUMBER_MINIMIZED,dropped,dataset tests invalid on the gold program: crash (1),0,{}
+K_NUMBERS_DIFFERENCE_MAXIMUM_MINIMUM_K_NUMBER_MINIMIZED,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (1),0,{}
 K_TH_DIGIT_RAISED_POWER_B,dropped,dataset tests invalid on the gold program: ub: is outside the range of representable values (2),0,{}
 K_TH_DISTINCT_OR_NON_REPEATING_ELEMENT_IN_AN_ARRAY,eligible,,100,{}
 K_TH_DISTINCT_OR_NON_REPEATING_ELEMENT_IN_AN_ARRAY_1,eligible,,100,{}
@@ -406,7 +406,7 @@ MAXIMUM_SEGMENT_VALUE_PUTTING_K_BREAKPOINTS_NUMBER,dropped,"dataset tests invali
 MAXIMUM_SUBARRAY_SUM_ARRAY_CREATED_REPEATED_CONCATENATION,eligible,,100,{}
 MAXIMUM_SUBARRAY_SUM_USING_PREFIX_SUM,eligible,,100,{}
 MAXIMUM_SUBSEQUENCE_SUM_SUCH_THAT_NO_THREE_ARE_CONSECUTIVE,eligible,,100,{}
-MAXIMUM_SUM_ABSOLUTE_DIFFERENCE_ARRAY,dropped,"dataset tests invalid on the gold program: asan: other (5), crash (1)",0,{}
+MAXIMUM_SUM_ABSOLUTE_DIFFERENCE_ARRAY,dropped,"dataset tests invalid on the gold program: asan: other (5), asan: heap-buffer-overflow (1)",0,{}
 MAXIMUM_SUM_ALTERNATING_SUBSEQUENCE_SUM,dropped,dataset tests invalid on the gold program: ub: other (1),0,{}
 MAXIMUM_SUM_BITONIC_SUBARRAY,eligible,,100,{}
 MAXIMUM_SUM_IARRI_AMONG_ROTATIONS_GIVEN_ARRAY,eligible,,100,{}
@@ -425,7 +425,7 @@ MIDDLE_OF_THREE_USING_MINIMUM_COMPARISONS_1,eligible,,100,{}
 MIDDLE_OF_THREE_USING_MINIMUM_COMPARISONS_2,eligible,,100,{}
 MINIMAL_OPERATIONS_MAKE_NUMBER_MAGICAL,eligible,,100,{}
 MINIMIZE_SUM_PRODUCT_TWO_ARRAYS_PERMUTATIONS_ALLOWED,eligible,,100,{}
-MINIMIZE_THE_MAXIMUM_DIFFERENCE_BETWEEN_THE_HEIGHTS,dropped,dataset tests invalid on the gold program: crash (1),0,{}
+MINIMIZE_THE_MAXIMUM_DIFFERENCE_BETWEEN_THE_HEIGHTS,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (1),0,{}
 MINIMIZE_THE_SUM_OF_DIGITS_OF_A_AND_B_SUCH_THAT_A_B_N,eligible,,100,{}
 MINIMUM_CHARACTERS_ADDED_FRONT_MAKE_STRING_PALINDROME,eligible,,100,{}
 MINIMUM_COST_CONNECT_WEIGHTED_NODES_REPRESENTED_ARRAY,eligible,,100,{}
@@ -465,7 +465,7 @@ MINIMUM_TIME_TO_FINISH_TASKS_WITHOUT_SKIPPING_TWO_CONSECUTIVE,eligible,,100,{}
 MINIMUM_TIME_WRITE_CHARACTERS_USING_INSERT_DELETE_COPY_OPERATION,eligible,,100,{}
 MINIMUM_XOR_VALUE_PAIR,eligible,,100,{}
 MINIMUM_XOR_VALUE_PAIR_1,eligible,,100,{}
-MIN_FLIPS_OF_CONTINUOUS_CHARACTERS_TO_MAKE_ALL_CHARACTERS_SAME_IN_A_STRING,dropped,dataset tests invalid on the gold program: crash (10),0,{}
+MIN_FLIPS_OF_CONTINUOUS_CHARACTERS_TO_MAKE_ALL_CHARACTERS_SAME_IN_A_STRING,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (10),0,{}
 MIRROR_CHARACTERS_STRING,eligible,,100,"{""ub: other"": 22}"
 MODULAR_EXPONENTIATION_POWER_IN_MODULAR_ARITHMETIC,eligible,,100,{}
 MODULUS_TWO_FLOAT_DOUBLE_NUMBERS,eligible,,100,{}
@@ -520,7 +520,7 @@ PADOVAN_SEQUENCE,dropped,dataset tests invalid on the gold program: ub: signed i
 PAINTING_FENCE_ALGORITHM,eligible,,100,{}
 PAIR_WITH_GIVEN_PRODUCT_SET_1_FIND_IF_ANY_PAIR_EXISTS,eligible,,100,{}
 PAIR_WITH_GIVEN_PRODUCT_SET_1_FIND_IF_ANY_PAIR_EXISTS_1,eligible,,100,{}
-PANGRAM_CHECKING,dropped,dataset tests invalid on the gold program: crash (2),0,{}
+PANGRAM_CHECKING,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (2),0,{}
 PAPER_CUT_MINIMUM_NUMBER_SQUARES,eligible,,100,{}
 PARTITION_INTO_TWO_SUBARRAYS_OF_LENGTHS_K_AND_N_K_SUCH_THAT_THE_DIFFERENCE_OF_SUMS_IS_MAXIMUM,eligible,,100,{}
 PERFECT_REVERSIBLE_STRING,eligible,,100,{}
@@ -586,7 +586,7 @@ REARRANGE_ARRAY_MAXIMUM_MINIMUM_FORM_SET_2_O1_EXTRA_SPACE,eligible,,100,{}
 REARRANGE_ARRAY_MAXIMUM_MINIMUM_FORM_SET_2_O1_EXTRA_SPACE_1,eligible,,100,{}
 RECURSIVELY_BREAK_NUMBER_3_PARTS_GET_MAXIMUM_SUM,eligible,,100,{}
 RECURSIVELY_BREAK_NUMBER_3_PARTS_GET_MAXIMUM_SUM_1,eligible,,100,{}
-RECURSIVE_C_PROGRAM_LINEARLY_SEARCH_ELEMENT_GIVEN_ARRAY,dropped,dataset tests invalid on the gold program: crash (1),0,{}
+RECURSIVE_C_PROGRAM_LINEARLY_SEARCH_ELEMENT_GIVEN_ARRAY,dropped,dataset tests invalid on the gold program: asan: heap-buffer-overflow (1),0,{}
 RECURSIVE_PROGRAM_PRIME_NUMBER,eligible,,100,{}
 REMAINDER_7_LARGE_NUMBERS,eligible,,100,{}
 REMOVE_MINIMUM_ELEMENTS_EITHER_SIDE_2MIN_MAX,eligible,,100,{}
@@ -669,7 +669,7 @@ SUM_SERIES_12_32_52_2N_12_1,eligible,,100,{}
 SUM_SERIES_23_45_67_89_UPTO_N_TERMS,eligible,,100,{}
 SUM_SERIES_555555_N_TERMS,dropped,dataset tests invalid on the gold program: ub: is outside the range of representable values (9),0,{}
 SUM_SERIES_ALTERNATE_SIGNED_SQUARES_AP,dropped,dataset tests invalid on the gold program: asan: other (9),0,{}
-SUM_SERIES_ALTERNATE_SIGNED_SQUARES_AP_1,dropped,"dataset tests invalid on the gold program: asan: other (5), crash (4)",0,{}
+SUM_SERIES_ALTERNATE_SIGNED_SQUARES_AP_1,dropped,"dataset tests invalid on the gold program: asan: other (5), asan: heap-buffer-overflow (4)",0,{}
 SUM_SQUARES_BINOMIAL_COEFFICIENTS,dropped,dataset tests invalid on the gold program: ub: signed integer overflow (9),0,{}
 SUM_SUBSETS_SET_FORMED_FIRST_N_NATURAL_NUMBERS,dropped,"dataset tests invalid on the gold program: ub: shift (5), ub: signed integer overflow (2)",0,{}
 SUM_TWO_LARGE_NUMBERS,eligible,,100,{}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int ones = 0, twos = 0;\n  int common_bit_mask;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    twos = twos | ( ones & arr [ i ] );\n    ones = ones ^ arr [ i ];\n    common_bit_mask = ~ ( ones & twos );\n    ones &= common_bit_mask;\n    twos &= common_bit_mask;\n  }\n  return ones;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `ones`: `int` -> `i32`\n- `twos`: `int` -> `i32`\n- `common_bit_mask`: `int` -> `i32`\n- `i`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut ones = 0;\n    let mut twos = 0;\n\n    for &x in arr.iter() {\n        twos |= (ones & x);\n        ones ^= x;\n        let common_bit_mask = !((ones & twos) as u32) as i32;\n        ones &= common_bit_mask;\n        twos &= common_bit_mask;\n    }\n\n    ones\n}\n```",
+ "usage": {
+  "prompt_tokens": 378,
+  "completion_tokens": 112,
+  "total_tokens": 490
+ },
+ "latency_s": 57.22,
+ "time": "2026-12-16T03:28:42Z"
+}

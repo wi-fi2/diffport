@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int num = n;\n  int dec_value = 0;\n  int base = 1;\n  int temp = num;\n  while ( temp ) {\n    int last_digit = temp % 10;\n    temp = temp / 10;\n    dec_value += last_digit * base;\n    base = base * 8;\n  }\n  return dec_value;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `num`: `int` -> `i32`\n- `dec_value`: `int` -> `i32`\n- `base`: `int` -> `i32`\n- `temp`: `int` -> `i32`\n- `last_digit`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `temp`: int -> bool\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32) -> i32 {\n    let mut num = n;\n    let mut dec_value = 0;\n    let mut base = 1;\n    let mut temp = num;\n\n    while temp != 0 {\n        let last_digit = temp % 10;\n        temp /= 10;\n        dec_value += last_digit * base;\n        base *= 8;\n    }\n\n    dec_value\n}\n```",
+ "usage": {
+  "prompt_tokens": 332,
+  "completion_tokens": 97,
+  "total_tokens": 429
+ },
+ "latency_s": 44.72,
+ "time": "2026-12-16T03:37:03Z"
+}

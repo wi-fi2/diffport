@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nfloat f_gold ( float a ) {\n  float area;\n  area = ( sqrt ( 5 * ( 5 + 2 * ( sqrt ( 5 ) ) ) ) * a * a ) / 4;\n  return area;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: f32) -> f32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f32;\n\nfn sqrt(x: f32) -> f32 {\n    x.sqrt()\n}\n\nfn f_gold(a: f32) -> f32 {\n    let five = 5.0;\n    let two_sqrt_five = 2.0 * sqrt(5.0);\n    let inside_sqrt = 5 + two_sqrt_five;\n    let sqrt_inside = sqrt(inside_sqrt);\n    let numerator = five * sqrt_inside;\n    let area = (numerator * a * a) / 4.0;\n    area\n}\n```",
+ "usage": {
+  "prompt_tokens": 151,
+  "completion_tokens": 123,
+  "total_tokens": 274
+ },
+ "latency_s": 58.68,
+ "time": "2026-12-16T02:53:25Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int low, int high ) {\n  if ( high < low ) return 0;\n  if ( high == low ) return low;\n  int mid = low + ( high - low ) / 2;\n  if ( mid < high && arr [ mid + 1 ] < arr [ mid ] ) return ( mid + 1 );\n  if ( mid > low && arr [ mid ] < arr [ mid - 1 ] ) return mid;\n  if ( arr [ high ] > arr [ mid ] ) return f_gold ( arr, low, mid - 1 );\n  return f_gold ( arr, mid + 1, high );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], low: i32, high: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `low`: `int` -> `i32`\n- `high`: `int` -> `i32`\n- `mid`: `int` -> `i32`\nThe function is recursive.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], low: i32, high: i32) -> i32 {\n    if high < low {\n        return 0;\n    }\n    if high == low {\n        return low;\n    }\n\n    let mid = low + (high - low) / 2;\n\n    if mid < high && arr[mid as usize] > arr[(mid + 1) as usize] {\n        return mid + 1;\n    }\n    if mid > low && arr[mid as usize] < arr[(mid - 1) as usize] {\n        return mid;\n    }\n\n    if arr[high as usize] > arr[mid as usize] {\n        f_gold(arr, low, mid - 1)\n    } else {\n        f_gold(arr, mid + 1, high)\n    }\n}\n```",
+ "usage": {
+  "prompt_tokens": 394,
+  "completion_tokens": 181,
+  "total_tokens": 575
+ },
+ "latency_s": 104.07,
+ "time": "2026-12-16T03:46:20Z"
+}

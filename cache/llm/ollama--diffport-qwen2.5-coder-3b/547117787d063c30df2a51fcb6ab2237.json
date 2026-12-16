@@ -1,0 +1,43 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string str ) {\n  int result = 0;\n  for ( int i = 0;\n  i < str . size ( );\n  i ++ ) if ( i == ( str [ i ] - 'a' ) || i == ( str [ i ] - 'A' ) ) result ++;\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `str`: `string` -> `String`\n- `result`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `i`: int -> size_t (unsigned long)\n- `str [ i ]`: char -> int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(str: String) -> i32 {\n    let mut result = 0;\n    for i in 0..str.len() as u64 {\n        let char_value = str.as_bytes()[i] as i32;\n        if (char_value - 'a' as i32 == i || char_value - 'A' as i32 == i) {\n            result += 1;\n        }\n    }\n    result\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0277]: the type `[u8]` cannot be indexed by `u64`\n --> main.rs:4:41\n  |\n4 |         let char_value = str.as_bytes()[i] as i32;\n  |                                         ^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[u8]>` is not implemented for `u64`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[u8]` to implement `std::ops::Index<u64>`\n\n\n\nerror[E0308]: mismatched types\n --> main.rs:5:40\n  |\n5 |         if (char_value - 'a' as i32 == i || char_value - 'A' as i32 == i) {\n  |             -----------------------    ^ expected `i32`, found `u64`\n  |             |\n  |             expected because this is `i32`\n  |\nhelp: you can convert a `u64` to an `i32` and panic if the converted value doesn't fit\n  |\n5 |         if (char_value - 'a' as i32 == i.try_into().unwrap() || char_value - 'A' as i32 == i) {\n  |                                         ++++++++++++++++++++\n\n\n\nerror[E0308]: mismatched types\n --> main.rs:5:72\n  |\n5 |         if (char_value - 'a' as i32 == i || char_value - 'A' as i32 == i) {\n  |                                             -----------------------    ^ expected `i32`, found `u64`\n  |                                             |\n  |                                             expected because this is `i32`\n  |\nhelp: you can convert a `u64` to an `i32` and panic if the converted value doesn't fit\n  |\n5 |         if (char_value - 'a' as i32 == i || char_value - 'A' as i32 == i.try_into().unwrap()) {\n  |                                                                         ++++++++++++++++++++\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nuse std::str::FromStr;\n\nfn f_gold(str: String) -> i32 {\n    let mut result = 0;\n    for i in 0..str.len() as u64 {\n        let char_value = str.as_bytes()[i] as i32;\n        if (char_value - 'a' as i32 == i.try_into().unwrap() || char_value - 'A' as i32 == i) {\n            result += 1;\n        }\n    }\n    result\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0277]: the type `[u8]` cannot be indexed by `u64`\n --> main.rs:6:41\n  |\n6 |         let char_value = str.as_bytes()[i] as i32;\n  |                                         ^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[u8]>` is not implemented for `u64`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[u8]` to implement `std::ops::Index<u64>`\n\n\n\nerror[E0308]: mismatched types\n --> main.rs:7:92\n  |\n7 |         if (char_value - 'a' as i32 == i.try_into().unwrap() || char_value - 'A' as i32 == i) {\n  |                                                                 -----------------------    ^ expected `i32`, found `u64`\n  |                                                                 |\n  |                                                                 expected because this is `i32`\n  |\nhelp: you can convert a `u64` to an `i32` and panic if the converted value doesn't fit\n  |\n7 |         if (char_value - 'a' as i32 == i.try_into().unwrap() || char_value - 'A' as i32 == i.try_into().unwrap()) {\n  |                                                                                             ++++++++++++++++++++\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nuse std::str::FromStr;\n\nfn f_gold(str: String) -> i32 {\n    let mut result = 0;\n    for i in 0..str.len() as u64 {\n        let char_value = str.as_bytes()[i] as i32;\n        if (char_value - 'a' as i32 == i.try_into().unwrap() || char_value - 'A' as i32 == i) {\n            result += 1;\n        }\n    }\n    result\n}\n```",
+ "usage": {
+  "prompt_tokens": 1660,
+  "completion_tokens": 113,
+  "total_tokens": 1773
+ },
+ "latency_s": 83.79,
+ "time": "2026-12-16T04:38:48Z"
+}

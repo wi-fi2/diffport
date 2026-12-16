@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int a [ ], int n, int k ) {\n  unordered_map < int, int > b;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    int x = a [ i ];\n    int d = min ( 1 + i, n - i );\n    if ( b . find ( x ) == b . end ( ) ) b [ x ] = d;\n    else b [ x ] = min ( d, b [ x ] );\n  }\n  int ans = INT_MAX;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    int x = a [ i ];\n    if ( x != k - x && b . find ( k - x ) != b . end ( ) ) ans = min ( max ( b [ x ], b [ k - x ] ), ans );\n  }\n  return ans;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: &mut [i32], n: i32, k: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashMap;\n\nfn f_gold(a: &mut [i32], n: i32, k: i32) -> i32 {\n    let mut b = HashMap::new();\n    \n    for i in 0..n as usize {\n        let x = a[i];\n        let d = if i == 0 || i == n - 1 { 1 } else { min(1 + i, n - i) };\n        \n        if !b.contains_key(&x) {\n            b.insert(x, d);\n        } else {\n            *b.get_mut(&x).unwrap() = min(d, *b.get(&x).unwrap());\n        }\n    }\n    \n    let mut ans = std::i32::MAX;\n    \n    for i in 0..n as usize {\n        let x = a[i];\n        \n        if x != k - x && b.contains_key(&(k - x)) {\n            let d1 = *b.get(&x).unwrap();\n            let d2 = *b.get(&(k - x)).unwrap();\n            \n            ans = min(max(d1, d2), ans);\n        }\n    }\n    \n    ans\n}\n\nfn min(a: i32, b: i32) -> i32 {\n    if a < b { a } else { b }\n}\n```",
+ "usage": {
+  "prompt_tokens": 340,
+  "completion_tokens": 284,
+  "total_tokens": 624
+ },
+ "latency_s": 52.13,
+ "time": "2026-12-16T02:32:24Z"
+}

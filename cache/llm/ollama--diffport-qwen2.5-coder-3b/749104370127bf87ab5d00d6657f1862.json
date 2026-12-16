@@ -1,0 +1,43 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int price [ ], int n ) {\n  int val [ n + 1 ];\n  val [ 0 ] = 0;\n  int i, j;\n  for ( i = 1;\n  i <= n;\n  i ++ ) {\n    int max_val = INT_MIN;\n    for ( j = 0;\n    j < i;\n    j ++ ) max_val = max ( max_val, price [ j ] + val [ i - j - 1 ] );\n    val [ i ] = max_val;\n  }\n  return val [ n ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(price: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `price`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\n- `max_val`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `max`: `const int &(const int &, const int &)` - returns the larger; both arguments have one type\nMacro constants:\n- `INT_MIN` = 2147483647\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(price: &mut [i32], n: i32) -> i32 {\n    let mut val = vec![0; (n + 1) as usize];\n    \n    for i in 1..=n {\n        let mut max_val = std::i32::MIN;\n        for j in 0..i {\n            max_val = max(max_val, price[j] + val[(i - j - 1) as usize]);\n        }\n        val[i as usize] = max_val;\n    }\n    \n    val[n as usize]\n}\n\nfn max(a: i32, b: i32) -> i32 {\n    if a > b { a } else { b }\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:7:42\n  |\n7 |             max_val = max(max_val, price[j] + val[(i - j - 1) as usize]);\n  |                                          ^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nuse std::cmp::max;\n\nfn f_gold(price: &mut [i32], n: i32) -> i32 {\n    let mut val = vec![0; (n + 1) as usize];\n    \n    for i in 1..=n {\n        let mut max_val = std::i32::MIN;\n        for j in 0..i {\n            max_val = max(max_val, price[j] + val[(i - j - 1) as usize]);\n        }\n        val[i as usize] = max_val;\n    }\n    \n    val[n as usize]\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:9:42\n  |\n9 |             max_val = max(max_val, price[j] + val[(i - j - 1) as usize]);\n  |                                          ^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nuse std::cmp::max;\n\nfn f_gold(price: &mut [i32], n: i32) -> i32 {\n    let mut val = vec![0; (n + 1) as usize];\n    \n    for i in 1..=n {\n        let mut max_val = std::i32::MIN;\n        for j in 0..i {\n            max_val = max(max_val, price[j] + val[(i - j - 1) as usize]);\n        }\n        val[i as usize] = max_val;\n    }\n    \n    val[n as usize]\n}\n```",
+ "usage": {
+  "prompt_tokens": 1401,
+  "completion_tokens": 133,
+  "total_tokens": 1534
+ },
+ "latency_s": 103.68,
+ "time": "2026-12-16T05:31:29Z"
+}

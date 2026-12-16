@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( int arr [ ], int n ) {\n  unordered_set < int > us;\n  for ( int i = 0;\n  i < n;\n  i ++ ) us . insert ( arr [ i ] );\n  int count = 1;\n  int curr_ele = arr [ 0 ] - 1;\n  while ( us . find ( curr_ele ) != us . end ( ) ) {\n    count ++;\n    curr_ele --;\n  }\n  curr_ele = arr [ 0 ] + 1;\n  while ( us . find ( curr_ele ) != us . end ( ) ) {\n    count ++;\n    curr_ele ++;\n  }\n  return ( count == ( int ) ( us . size ( ) ) );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> bool\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `count`: `int` -> `i32`\n- `curr_ele`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `( us . size ( ) )`: size_t (unsigned long) -> int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashSet;\n\nfn f_gold(arr: &mut [i32], n: i32) -> bool {\n    let mut us = HashSet::new();\n    for &x in arr.iter() {\n        us.insert(x);\n    }\n    let mut count = 1;\n    let mut curr_ele = arr[0] - 1;\n    while us.contains(&curr_ele) {\n        count += 1;\n        curr_ele -= 1;\n    }\n    curr_ele = arr[0] + 1;\n    while us.contains(&curr_ele) {\n        count += 1;\n        curr_ele += 1;\n    }\n    count == us.len() as i32\n}\n```",
+ "usage": {
+  "prompt_tokens": 440,
+  "completion_tokens": 152,
+  "total_tokens": 592
+ },
+ "latency_s": 86.1,
+ "time": "2026-12-16T01:30:10Z"
+}

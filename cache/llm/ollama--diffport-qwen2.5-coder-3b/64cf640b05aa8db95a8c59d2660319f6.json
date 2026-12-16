@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string num ) {\n  int n = num . length ( );\n  int sum = accumulate ( begin ( num ), end ( num ), 0 ) - '0' * 1;\n  if ( sum % 3 == 0 ) return 0;\n  if ( n == 1 ) return - 1;\n  for ( int i = 0;\n  i < n;\n  i ++ ) if ( sum % 3 == ( num [ i ] - '0' ) % 3 ) return 1;\n  if ( n == 2 ) return - 1;\n  return 2;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(num: String) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `num`: `string` -> `String`\n- `n`: `int` -> `i32`\n- `sum`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `num . length ( )`: size_t (unsigned long) -> int\n- `num [ i ]`: char -> int\n- `i`: int -> size_t (unsigned long)\nLibrary calls, with the overload clang resolved:\n- `accumulate`: `int (std::__wrap_iter<char *>, std::__wrap_iter<char *>, int)` - sum with the type of the initial value\n- `begin`: `auto (std::string &) -> decltype(__c.begin())`\n- `end`: `auto (std::string &) -> decltype(__c.end())`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nuse std::str::Chars;\n\nfn f_gold(num: String) -> i32 {\n    let n = num.len() as i32;\n    let sum = accumulate(&num.chars(), 0);\n    if sum % 3 == 0 { return 0; }\n    if n == 1 { return -1; }\n    for (i, c) in num.chars().enumerate() {\n        if sum % 3 == (c as i32 - '0' as i32) % 3 { return 1; }\n    }\n    if n == 2 { return -1; }\n    2\n}\n\nfn accumulate(chars: &Chars, initial: i32) -> i32 {\n    chars.fold(initial, |acc, c| acc + (c as i32 - '0' as i32))\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0507]: cannot move out of `*chars` which is behind a shared reference\n  --> main.rs:16:5\n   |\n16 |     chars.fold(initial, |acc, c| acc + (c as i32 - '0' as i32))\n   |     ^^^^^ ----------------------------------------------------- `*chars` moved due to this method call\n   |     |\n   |     move occurs because `*chars` has type `std::str::Chars<'_>`, which does not implement the `Copy` trait\n   |\nnote: `std::iter::Iterator::fold` takes ownership of the receiver `self`, which moves `*chars`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:2660:22\nhelp: consider cloning the value if the performance cost is acceptable\n   |\n16 |     chars.clone().fold(initial, |acc, c| acc + (c as i32 - '0' as i32))\n   |          ++++++++\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nuse std::str::Chars;\n\nfn f_gold(num: String) -> i32 {\n    let n = num.len() as i32;\n    let sum = accumulate(&num.chars().cloned(), 0);\n    if sum % 3 == 0 { return 0; }\n    if n == 1 { return -1; }\n    for (i, c) in num.chars().enumerate() {\n        if sum % 3 == (c as i32 - '0' as i32) % 3 { return 1; }\n    }\n    if n == 2 { return -1; }\n    2\n}\n\nfn accumulate(chars: &mut Chars, initial: i32) -> i32 {\n    chars.fold(initial, |acc, c| acc + (c as i32 - '0' as i32))\n}\n```",
+ "usage": {
+  "prompt_tokens": 944,
+  "completion_tokens": 190,
+  "total_tokens": 1134
+ },
+ "latency_s": 104.91,
+ "time": "2026-12-16T04:40:04Z"
+}

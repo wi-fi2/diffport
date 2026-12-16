@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nfloat f_gold ( int a ) {\n  float area = ( M_PI * a * a ) / 4.0;\n  return area;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: i32) -> f32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `a`: `int` -> `i32`\n- `area`: `float` -> `f32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `( M_PI * a * a ) / 4.0`: double -> float\n- `a`: int -> double\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(a: i32) -> f32 {\n    let pi = std::f64::consts::PI;\n    let area = (pi * a as f64 * a as f64) / 4.0;\n    area as f32\n}\n```",
+ "usage": {
+  "prompt_tokens": 242,
+  "completion_tokens": 66,
+  "total_tokens": 308
+ },
+ "latency_s": 52.85,
+ "time": "2026-12-16T03:38:43Z"
+}

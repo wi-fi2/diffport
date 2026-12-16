@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string a, string b ) {\n  int n = a . size ( ), m = b . size ( );\n  if ( m == 0 ) return 1;\n  int dp [ m + 1 ] [ n + 1 ];\n  memset ( dp, 0, sizeof ( dp ) );\n  for ( int i = 0;\n  i < m;\n  i ++ ) {\n    for ( int j = i;\n    j < n;\n    j ++ ) {\n      if ( i == 0 ) {\n        if ( j == 0 ) dp [ i ] [ j ] = ( a [ j ] == b [ i ] ) ? 1 : 0;\n        else if ( a [ j ] == b [ i ] ) dp [ i ] [ j ] = dp [ i ] [ j - 1 ] + 1;\n        else dp [ i ] [ j ] = dp [ i ] [ j - 1 ];\n      }\n      else {\n        if ( a [ j ] == b [ i ] ) dp [ i ] [ j ] = dp [ i ] [ j - 1 ] + dp [ i - 1 ] [ j - 1 ];\n        else dp [ i ] [ j ] = dp [ i ] [ j - 1 ];\n      }\n    }\n  }\n  return dp [ m - 1 ] [ n - 1 ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: String, b: String) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::cmp;\n\nfn f_gold(a: String, b: String) -> i32 {\n    let n = a.len();\n    let m = b.len();\n\n    // Initialize the DP table with zeros\n    let mut dp = vec![vec![0; n + 1]; m + 1];\n\n    // Fill the DP table\n    for i in 0..=m {\n        for j in i..=n {\n            if i == 0 {\n                if j == 0 {\n                    dp[i][j] = if a[j] == b[i] { 1 } else { 0 };\n                } else if a[j] == b[i] {\n                    dp[i][j] = dp[i][j - 1] + 1;\n                } else {\n                    dp[i][j] = dp[i][j - 1];\n                }\n            } else {\n                if a[j] == b[i] {\n                    dp[i][j] = dp[i][j - 1] + dp[i - 1][j - 1];\n                } else {\n                    dp[i][j] = dp[i][j - 1];\n                }\n            }\n        }\n    }\n\n    // Return the result\n    dp[m - 1][n - 1]\n}\n```",
+ "usage": {
+  "prompt_tokens": 397,
+  "completion_tokens": 273,
+  "total_tokens": 670
+ },
+ "latency_s": 90.4,
+ "time": "2026-12-16T02:12:12Z"
+}

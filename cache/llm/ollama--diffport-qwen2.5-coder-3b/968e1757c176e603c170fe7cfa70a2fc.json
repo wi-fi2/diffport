@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int arr [ n ] [ n ];\n  for ( int i = 0;\n  i < n;\n  i ++ ) for ( int j = 0;\n  j < n;\n  j ++ ) arr [ i ] [ j ] = abs ( i - j );\n  int sum = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) for ( int j = 0;\n  j < n;\n  j ++ ) sum += arr [ i ] [ j ];\n  return sum;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::cmp;\n\nfn abs(x: i32) -> i32 {\n    x.abs()\n}\n\nfn sum_matrix(arr: &[[i32; n]; n]) -> i32 {\n    arr.iter().map(|row| row.iter().sum()).sum()\n}\n\nfn f_gold(n: i32) -> i32 {\n    let mut arr = [[0; n as usize]; n as usize];\n    for i in 0..n {\n        for j in 0..n {\n            arr[i as usize][j as usize] = abs(i - j);\n        }\n    }\n    sum_matrix(&arr)\n}\n```",
+ "usage": {
+  "prompt_tokens": 222,
+  "completion_tokens": 139,
+  "total_tokens": 361
+ },
+ "latency_s": 113.47,
+ "time": "2026-12-16T03:33:18Z"
+}

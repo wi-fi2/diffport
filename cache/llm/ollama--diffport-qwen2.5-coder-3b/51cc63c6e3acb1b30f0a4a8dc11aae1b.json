@@ -1,0 +1,43 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string str ) {\n  int n = str . length ( );\n  int oddDigSum = 0, evenDigSum = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    if ( i % 2 == 0 ) oddDigSum += ( str [ i ] - '0' );\n    else evenDigSum += ( str [ i ] - '0' );\n  }\n  return ( ( oddDigSum - evenDigSum ) % 11 == 0 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `str`: `string` -> `String`\n- `n`: `int` -> `i32`\n- `oddDigSum`: `int` -> `i32`\n- `evenDigSum`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `str . length ( )`: size_t (unsigned long) -> int\n- `str [ i ]`: char -> int\n- `i`: int -> size_t (unsigned long)\n- `( ( oddDigSum - evenDigSum ) % 11 == 0 )`: bool -> int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(str: String) -> i32 {\n    let n = str.len() as i32;\n    let mut oddDigSum = 0;\n    let mut evenDigSum = 0;\n\n    for (i, c) in str.chars().enumerate() {\n        if i % 2 == 0 {\n            oddDigSum += c.to_digit(10).unwrap() as i32;\n        } else {\n            evenDigSum += c.to_digit(10).unwrap() as i32;\n        }\n    }\n\n    (oddDigSum - evenDigSum) % 11 == 0\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0308]: mismatched types\n  --> main.rs:14:5\n   |\n 1 | fn f_gold(str: String) -> i32 {\n   |                           --- expected `i32` because of return type\n...\n14 |     (oddDigSum - evenDigSum) % 11 == 0\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `i32`, found `bool`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(str: String) -> i32 {\n    let n = str.len() as i32;\n    let mut oddDigSum = 0;\n    let mut evenDigSum = 0;\n\n    for (i, c) in str.chars().enumerate() {\n        if i % 2 == 0 {\n            oddDigSum += c.to_digit(10).unwrap() as i32;\n        } else {\n            evenDigSum += c.to_digit(10).unwrap() as i32;\n        }\n    }\n\n    (oddDigSum - evenDigSum) % 11\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code compiles, but on these inputs it behaves differently from the C++ function:\n\n- Input: str = \"3\"\n  C++ returns 0\n  Your Rust returns 3\n- Input: str = \"0\"\n  C++ returns 1\n  Your Rust returns 0\n- Input: str = \"y\"\n  C++ returns 0\n  Your Rust panics: panicked at main.rs:8:41: called `Option::unwrap()` on a `None` value\n(27 more failing inputs not shown.)\n\nFix the translation so it matches the C++ behaviour on every input, and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nuse std::char;\n\nfn f_gold(str: String) -> i32 {\n    let n = str.len() as i32;\n    if n == 0 {\n        return 1; // C++ returns 1 for empty string\n    }\n\n    let mut oddDigSum = 0;\n    let mut evenDigSum = 0;\n\n    for (i, c) in str.chars().enumerate() {\n        if i % 2 == 0 {\n            oddDigSum += c.to_digit(10).unwrap_or(0) as i32;\n        } else {\n            evenDigSum += c.to_digit(10).unwrap_or(0) as i32;\n        }\n    }\n\n    (oddDigSum - evenDigSum) % 11\n}\n```",
+ "usage": {
+  "prompt_tokens": 975,
+  "completion_tokens": 170,
+  "total_tokens": 1145
+ },
+ "latency_s": 119.48,
+ "time": "2026-12-16T04:20:02Z"
+}

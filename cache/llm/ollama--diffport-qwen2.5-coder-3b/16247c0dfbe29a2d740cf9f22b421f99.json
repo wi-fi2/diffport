@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int A [ ], int B [ ], int n ) {\n  unordered_set < int > mp;\n  int result = 0;\n  int curr_sum = 0, curr_begin = 0;\n  for ( int i = 0;\n  i < n;\n  ++ i ) {\n    while ( mp . find ( A [ i ] ) != mp . end ( ) ) {\n      mp . erase ( A [ curr_begin ] );\n      curr_sum -= B [ curr_begin ];\n      curr_begin ++;\n    }\n    mp . insert ( A [ i ] );\n    curr_sum += B [ i ];\n    result = max ( result, curr_sum );\n  }\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(A: &mut [i32], B: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashSet;\n\nfn f_gold(A: &mut [i32], B: &mut [i32], n: i32) -> i32 {\n    let mut mp = HashSet::new();\n    let mut result = 0;\n    let mut curr_sum = 0;\n    let mut curr_begin = 0;\n\n    for i in 0..n as usize {\n        while mp.contains(&A[i]) {\n            mp.remove(&A[curr_begin]);\n            curr_sum -= B[curr_begin];\n            curr_begin += 1;\n        }\n        mp.insert(A[i]);\n        curr_sum += B[i];\n        result = std::cmp::max(result, curr_sum);\n    }\n\n    result\n}\n```",
+ "usage": {
+  "prompt_tokens": 296,
+  "completion_tokens": 156,
+  "total_tokens": 452
+ },
+ "latency_s": 170.12,
+ "time": "2026-12-16T01:49:46Z"
+}

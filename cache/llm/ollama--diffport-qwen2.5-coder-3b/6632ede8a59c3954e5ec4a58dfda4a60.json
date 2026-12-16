@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int sum = 0;\n  unordered_set < int > s;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    if ( s . find ( arr [ i ] ) == s . end ( ) ) {\n      sum += arr [ i ];\n      s . insert ( arr [ i ] );\n    }\n  }\n  return sum;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashSet;\n\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut sum = 0;\n    let mut s = HashSet::new();\n    \n    for &x in arr.iter() {\n        if !s.contains(&x) {\n            sum += x;\n            s.insert(x);\n        }\n    }\n    \n    sum\n}\n```",
+ "usage": {
+  "prompt_tokens": 234,
+  "completion_tokens": 90,
+  "total_tokens": 324
+ },
+ "latency_s": 197.7,
+ "time": "2026-12-16T01:49:06Z"
+}

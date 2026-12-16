@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( string str ) {\n  stack < char > Stack;\n  for ( char ch : str ) {\n    if ( ch == ')' ) {\n      char top = Stack . top ( );\n      Stack . pop ( );\n      int elementsInside = 0;\n      while ( top != '(' ) {\n        elementsInside ++;\n        top = Stack . top ( );\n        Stack . pop ( );\n      }\n      if ( elementsInside < 1 ) {\n        return 1;\n      }\n    }\n    else Stack . push ( ch );\n  }\n  return false;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> bool\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::VecDeque;\n\nfn f_gold(str: String) -> bool {\n    let mut stack = VecDeque::new();\n\n    for ch in str.chars() {\n        match ch {\n            ')' => {\n                if stack.pop_back().is_none() || *stack.back().unwrap() != '(' {\n                    return true;\n                }\n                let mut elements_inside = 0;\n                while let Some(&top) = stack.pop_back() {\n                    if top == '(' {\n                        break;\n                    }\n                    elements_inside += 1;\n                }\n                if elements_inside < 1 {\n                    return true;\n                }\n            },\n            _ => stack.push_back(ch),\n        }\n    }\n\n    false\n}\n```",
+ "usage": {
+  "prompt_tokens": 213,
+  "completion_tokens": 148,
+  "total_tokens": 361
+ },
+ "latency_s": 77.45,
+ "time": "2026-12-16T01:18:57Z"
+}

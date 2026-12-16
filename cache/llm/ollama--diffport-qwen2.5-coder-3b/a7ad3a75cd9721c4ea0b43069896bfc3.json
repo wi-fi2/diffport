@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int f_gold [ n ];\n  f_gold [ 0 ] = 1;\n  for ( int i = 1;\n  i < n;\n  i ++ ) {\n    f_gold [ i ] = 1;\n    for ( int j = 0;\n    j < i;\n    j ++ ) if ( arr [ i ] > arr [ j ] && f_gold [ i ] < f_gold [ j ] + 1 ) f_gold [ i ] = f_gold [ j ] + 1;\n  }\n  return * max_element ( f_gold, f_gold + n );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut f_gold = vec![1; n as usize];\n    \n    for i in 1..n as usize {\n        f_gold[i] = 1;\n        for j in 0..i {\n            if arr[j] > arr[i] && f_gold[j] + 1 > f_gold[i] {\n                f_gold[i] = f_gold[j] + 1;\n            }\n        }\n    }\n    \n    *f_gold.iter().max().unwrap()\n}\n```",
+ "usage": {
+  "prompt_tokens": 278,
+  "completion_tokens": 127,
+  "total_tokens": 405
+ },
+ "latency_s": 50.65,
+ "time": "2026-12-16T03:15:06Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n, int p ) {\n  int ans = 0;\n  int temp = p;\n  while ( temp <= n ) {\n    ans += n / temp;\n    temp = temp * p;\n  }\n  return ans;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32, p: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `p`: `int` -> `i32`\n- `ans`: `int` -> `i32`\n- `temp`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32, p: i32) -> i32 {\n    let mut ans = 0;\n    let mut temp = p;\n\n    while temp <= n {\n        ans += n / temp;\n        temp *= p;\n    }\n\n    ans\n}\n```",
+ "usage": {
+  "prompt_tokens": 253,
+  "completion_tokens": 64,
+  "total_tokens": 317
+ },
+ "latency_s": 64.54,
+ "time": "2026-12-16T03:03:35Z"
+}

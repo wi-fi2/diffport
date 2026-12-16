@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nvoid f_gold ( int arr [ ], int n ) {\n  vector < int > evenArr;\n  vector < int > oddArr;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    if ( ! ( i % 2 ) ) evenArr . push_back ( arr [ i ] );\n    else oddArr . push_back ( arr [ i ] );\n  }\n  sort ( evenArr . begin ( ), evenArr . end ( ) );\n  sort ( oddArr . begin ( ), oddArr . end ( ), greater < int > ( ) );\n  int i = 0;\n  for ( int j = 0;\n  j < evenArr . size ( );\n  j ++ ) arr [ i ++ ] = evenArr [ j ];\n  for ( int j = 0;\n  j < oddArr . size ( );\n  j ++ ) arr [ i ++ ] = oddArr [ j ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32)\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `evenArr`: `vector<int>` -> `Vec<i32>`\n- `oddArr`: `vector<int>` -> `Vec<i32>`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `( i % 2 )`: int -> bool\n- `j`: int -> size_t (unsigned long)\nLibrary calls, with the overload clang resolved:\n- `sort`: `void (std::__wrap_iter<int *>, std::__wrap_iter<int *>)` - sorts the range ascending in place (unstable)\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) {\n    let mut even_arr = Vec::new();\n    let mut odd_arr = Vec::new();\n\n    for i in 0..n as usize {\n        if i % 2 == 0 {\n            even_arr.push(arr[i]);\n        } else {\n            odd_arr.push(arr[i]);\n        }\n    }\n\n    even_arr.sort_unstable();\n    odd_arr.sort_unstable_by(|a, b| b.cmp(a));\n\n    let mut index = 0;\n    for &value in &even_arr {\n        arr[index] = value;\n        index += 1;\n    }\n\n    for &value in &odd_arr {\n        arr[index] = value;\n        index += 1;\n    }\n}\n```",
+ "usage": {
+  "prompt_tokens": 546,
+  "completion_tokens": 168,
+  "total_tokens": 714
+ },
+ "latency_s": 103.76,
+ "time": "2026-12-16T02:42:48Z"
+}

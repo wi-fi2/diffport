@@ -22,7 +22,7 @@ from .oracle import Oracle, Pool
 from .runner import run_batch
 from .toolchain import RUST_FLAGS, build_rust, sha, work_dir
 
-CHECK_VERSION = "2"
+CHECK_VERSION = "3"
 MAX_SHOWN = 3
 
 

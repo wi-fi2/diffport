@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nstring f_gold ( string s ) {\n  int n = s . length ( );\n  s [ 0 ] = tolower ( s [ 0 ] );\n  for ( int i = 1;\n  i < n;\n  i ++ ) {\n    if ( s [ i ] == ' ' && i < n ) {\n      s [ i + 1 ] = tolower ( s [ i + 1 ] );\n      i ++;\n    }\n    else s [ i ] = toupper ( s [ i ] );\n  }\n  return s;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(s: String) -> String\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `s`: `string` -> `String`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `s . length ( )`: size_t (unsigned long) -> int\n- `tolower ( s [ 0 ] )`: int -> char\n- `s [ 0 ]`: char -> int\n- `s [ i ]`: char -> int\n- `i`: int -> size_t (unsigned long)\n- `i + 1`: int -> size_t (unsigned long)\n- `tolower ( s [ i + 1 ] )`: int -> char\n- `s [ i + 1 ]`: char -> int\n- `toupper ( s [ i ] )`: int -> char\nLibrary calls, with the overload clang resolved:\n- `tolower`: `int (int)` - ASCII lower case, returns int\n- `toupper`: `int (int)` - ASCII upper case, returns int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(s: String) -> String {\n    let mut s = s.chars().collect::<Vec<char>>();\n    let n = s.len() as i32;\n    \n    // Convert the first character to lowercase\n    if n > 0 {\n        s[0] = s[0].to_ascii_lowercase();\n    }\n    \n    for i in 1..n {\n        if s[i] == ' ' && i < n - 1 {\n            // Convert the next character to lowercase\n            s[i + 1] = s[i + 1].to_ascii_lowercase();\n            i += 1;\n        } else {\n            // Convert the current character to uppercase\n            s[i] = s[i].to_ascii_uppercase();\n        }\n    }\n    \n    s.into_iter().collect()\n}\n```",
+ "usage": {
+  "prompt_tokens": 476,
+  "completion_tokens": 171,
+  "total_tokens": 647
+ },
+ "latency_s": 56.76,
+ "time": "2026-12-16T03:29:02Z"
+}

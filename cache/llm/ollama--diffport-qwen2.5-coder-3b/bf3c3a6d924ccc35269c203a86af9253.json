@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( int num ) {\n  if ( num < 0 ) return false;\n  int sum = 0;\n  for ( int n = 1;\n  sum <= num;\n  n ++ ) {\n    sum = sum + n;\n    if ( sum == num ) return true;\n  }\n  return false;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(num: i32) -> bool\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn is_sum_of_consecutive_numbers(num: i32) -> bool {\n    if num < 0 {\n        return false;\n    }\n\n    let mut sum = 0;\n    for n in 1..=num {\n        sum += n;\n        if sum == num {\n            return true;\n        }\n    }\n\n    false\n}\n\nfn f_gold(num: i32) -> bool {\n    is_sum_of_consecutive_numbers(num)\n}\n```",
+ "usage": {
+  "prompt_tokens": 167,
+  "completion_tokens": 97,
+  "total_tokens": 264
+ },
+ "latency_s": 40.95,
+ "time": "2026-12-16T03:04:16Z"
+}

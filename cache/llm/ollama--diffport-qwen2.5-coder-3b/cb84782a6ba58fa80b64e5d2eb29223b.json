@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( string s ) {\n  int n = s . length ( );\n  for ( int i = 1;\n  i < n;\n  i ++ ) if ( s [ i ] != s [ 0 ] ) return false;\n  return true;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(s: String) -> bool\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::cmp;\n\nfn f_gold(s: String) -> bool {\n    let n = s.len();\n    for i in 1..n {\n        if s[i] != s[0] {\n            return false;\n        }\n    }\n    true\n}\n```",
+ "usage": {
+  "prompt_tokens": 152,
+  "completion_tokens": 59,
+  "total_tokens": 211
+ },
+ "latency_s": 32.63,
+ "time": "2026-12-16T02:53:32Z"
+}

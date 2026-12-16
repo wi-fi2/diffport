@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nstring f_gold ( string text, int s ) {\n  string result = \"\";\n  for ( int i = 0;\n  i < text . length ( );\n  i ++ ) {\n    if ( isupper ( text [ i ] ) ) result += char ( int ( text [ i ] + s - 65 ) % 26 + 65 );\n    else result += char ( int ( text [ i ] + s - 97 ) % 26 + 97 );\n  }\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(text: String, s: i32) -> String\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `text`: `string` -> `String`\n- `s`: `int` -> `i32`\n- `result`: `string` -> `String`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `i`: int -> size_t (unsigned long)\n- `isupper ( text [ i ] )`: int -> bool\n- `text [ i ]`: char -> int\n- `int ( text [ i ] + s - 65 ) % 26 + 65`: int -> char\n- `int ( text [ i ] + s - 97 ) % 26 + 97`: int -> char\nLibrary calls, with the overload clang resolved:\n- `isupper`: `int (int)` - returns int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(text: String, s: i32) -> String {\n    let mut result = String::new();\n    for i in 0..text.len() {\n        let c = text.as_bytes()[i] as char;\n        if c.is_uppercase() {\n            let new_char = ((c as u8 + s as u8 - b'A' as u8) % 26 + b'A' as u8) as char;\n            result.push(new_char);\n        } else {\n            let new_char = ((c as u8 + s as u8 - b'a' as u8) % 26 + b'a' as u8) as char;\n            result.push(new_char);\n        }\n    }\n    result\n}\n```",
+ "usage": {
+  "prompt_tokens": 436,
+  "completion_tokens": 162,
+  "total_tokens": 598
+ },
+ "latency_s": 119.45,
+ "time": "2026-12-16T03:19:01Z"
+}

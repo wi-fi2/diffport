@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n, int k ) {\n  int dist_count = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    int j;\n    for ( j = 0;\n    j < n;\n    j ++ ) if ( i != j && arr [ j ] == arr [ i ] ) break;\n    if ( j == n ) dist_count ++;\n    if ( dist_count == k ) return arr [ i ];\n  }\n  return - 1;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32, k: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `k`: `int` -> `i32`\n- `dist_count`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(arr: &mut [i32], n: i32, k: i32) -> i32 {\n    let mut dist_count = 0;\n    for i in 0..n {\n        let mut j = 0;\n        while j < n && arr[j] != arr[i] {\n            j += 1;\n        }\n        if j == n {\n            dist_count += 1;\n            if dist_count == k {\n                return arr[i];\n            }\n        }\n    }\n    -1\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:5:28\n  |\n5 |         while j < n && arr[j] != arr[i] {\n  |                            ^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:5:38\n  |\n5 |         while j < n && arr[j] != arr[i] {\n  |                                      ^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n  --> main.rs:11:28\n   |\n11 |                 return arr[i];\n   |                            ^ slice indices are of type `usize` or ranges of `usize`\n   |\n   = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n   |\n   = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n   |\n   = note: `std::slice::SliceIndex<[T]>`\n   = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32, k: i32) -> i32 {\n    let mut dist_count = 0;\n    for i in 0..n as usize {\n        let mut j = 0;\n        while j < n as usize && arr[j] != arr[i] {\n            j += 1;\n        }\n        if j == n as usize {\n            dist_count += 1;\n            if dist_count == k {\n                return arr[i];\n            }\n        }\n    }\n    -1\n}\n```",
+ "usage": {
+  "prompt_tokens": 1392,
+  "completion_tokens": 124,
+  "total_tokens": 1516
+ },
+ "latency_s": 117.12,
+ "time": "2026-12-16T04:11:33Z"
+}

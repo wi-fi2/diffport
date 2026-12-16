@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string a, string b ) {\n  int n = a . size ( ), m = b . size ( );\n  if ( m == 0 ) return 1;\n  int dp [ m + 1 ] [ n + 1 ];\n  memset ( dp, 0, sizeof ( dp ) );\n  for ( int i = 0;\n  i < m;\n  i ++ ) {\n    for ( int j = i;\n    j < n;\n    j ++ ) {\n      if ( i == 0 ) {\n        if ( j == 0 ) dp [ i ] [ j ] = ( a [ j ] == b [ i ] ) ? 1 : 0;\n        else if ( a [ j ] == b [ i ] ) dp [ i ] [ j ] = dp [ i ] [ j - 1 ] + 1;\n        else dp [ i ] [ j ] = dp [ i ] [ j - 1 ];\n      }\n      else {\n        if ( a [ j ] == b [ i ] ) dp [ i ] [ j ] = dp [ i ] [ j - 1 ] + dp [ i - 1 ] [ j - 1 ];\n        else dp [ i ] [ j ] = dp [ i ] [ j - 1 ];\n      }\n    }\n  }\n  return dp [ m - 1 ] [ n - 1 ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: String, b: String) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `a`: `string` -> `String`\n- `b`: `string` -> `String`\n- `n`: `int` -> `i32`\n- `m`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `a . size ( )`: size_t (unsigned long) -> int\n- `b . size ( )`: size_t (unsigned long) -> int\n- `a [ j ]`: char -> int\n- `j`: int -> size_t (unsigned long)\n- `b [ i ]`: char -> int\n- `i`: int -> size_t (unsigned long)\nLibrary calls, with the overload clang resolved:\n- `memset`: `void *(void *, int, size_t)` - fills bytes: memset(a, 0, ...) zeroes; memset(a, -1, ...) sets every int to -1\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(a: String, b: String) -> i32 {\n    let n = a.len() as i32;\n    let m = b.len() as i32;\n\n    if m == 0 {\n        return 1;\n    }\n\n    let mut dp = vec![vec![0; (n + 1) as usize]; (m + 1) as usize];\n\n    for i in 0..=m {\n        for j in i..=n {\n            if i == 0 {\n                if j == 0 {\n                    dp[i as usize][j as usize] = if a[j as usize] == b[i as usize] { 1 } else { 0 };\n                } else if a[j as usize] == b[i as usize] {\n                    dp[i as usize][j as usize] = dp[i as usize][j - 1] + 1;\n                } else {\n                    dp[i as usize][j as usize] = dp[i as usize][j - 1];\n                }\n            } else {\n                if a[j as usize] == b[i as usize] {\n                    dp[i as usize][j as usize] = dp[i as usize][j - 1] + dp[(i - 1) as usize][(j - 1) as usize];\n                } else {\n                    dp[i as usize][j as usize] = dp[i as usize][j - 1];\n                }\n            }\n        }\n    }\n\n    dp[m as usize][n as usize]\n}\n```",
+ "usage": {
+  "prompt_tokens": 659,
+  "completion_tokens": 323,
+  "total_tokens": 982
+ },
+ "latency_s": 110.74,
+ "time": "2026-12-16T02:14:03Z"
+}

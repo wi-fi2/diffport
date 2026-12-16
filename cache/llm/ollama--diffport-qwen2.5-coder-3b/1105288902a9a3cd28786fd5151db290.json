@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nstring f_gold ( string s, char c1, char c2 ) {\n  int l = s . length ( );\n  for ( int i = 0;\n  i < l;\n  i ++ ) {\n    if ( s [ i ] == c1 ) s [ i ] = c2;\n    else if ( s [ i ] == c2 ) s [ i ] = c1;\n  }\n  return s;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(s: String, c1: u8, c2: u8) -> String\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::char;\n\nfn swap_char(c: char) -> char {\n    match c {\n        'a' | 'A' => 'b' | 'B',\n        'e' | 'E' => 'f' | 'F',\n        'i' | 'I' => 'j' | 'J',\n        'o' | 'O' => 'p' | 'P',\n        'u' | 'U' => 'v' | 'V',\n        _ => c,\n    }\n}\n\nfn f_gold(s: String, c1: u8, c2: u8) -> String {\n    s.chars()\n     .map(|c| if c == c1 || c == c2 { swap_char(c) } else { c })\n     .collect()\n}\n```",
+ "usage": {
+  "prompt_tokens": 198,
+  "completion_tokens": 169,
+  "total_tokens": 367
+ },
+ "latency_s": 38.58,
+ "time": "2026-12-16T03:13:30Z"
+}

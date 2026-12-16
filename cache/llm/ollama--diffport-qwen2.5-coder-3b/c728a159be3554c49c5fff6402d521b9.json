@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n, int templeHeight [ ] ) {\n  int sum = 0;\n  for ( int i = 0;\n  i < n;\n  ++ i ) {\n    int left = 0, right = 0;\n    for ( int j = i - 1;\n    j >= 0;\n    -- j ) {\n      if ( templeHeight [ j ] < templeHeight [ j + 1 ] ) ++ left;\n      else break;\n    }\n    for ( int j = i + 1;\n    j < n;\n    ++ j ) {\n      if ( templeHeight [ j ] < templeHeight [ j - 1 ] ) ++ right;\n      else break;\n    }\n    sum += max ( right, left ) + 1;\n  }\n  return sum;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32, templeHeight: &mut [i32]) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32, templeHeight: &mut [i32]) -> i32 {\n    let mut sum = 0;\n    for i in 0..n as usize {\n        let (left, right) = (0, 0);\n        for j in (0..i).rev() {\n            if templeHeight[j] < templeHeight[j + 1] {\n                left += 1;\n            } else {\n                break;\n            }\n        }\n        for j in i + 1..n as usize {\n            if templeHeight[j] < templeHeight[j - 1] {\n                right += 1;\n            } else {\n                break;\n            }\n        }\n        sum += (left.max(right) + 1) as i32;\n    }\n    sum\n}\n```",
+ "usage": {
+  "prompt_tokens": 312,
+  "completion_tokens": 174,
+  "total_tokens": 486
+ },
+ "latency_s": 106.98,
+ "time": "2026-12-16T00:58:17Z"
+}

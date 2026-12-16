@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  float fibo = 2.078087 * log ( n ) + 1.672276;\n  return round ( fibo );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `fibo`: `float` -> `f32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `2.078087 * log ( n ) + 1.672276`: double -> float\n- `round ( fibo )`: float -> int\nLibrary calls, with the overload clang resolved:\n- `log`: `double (int) noexcept` - natural log, returns double\n- `round`: `float (float) noexcept` - rounds half away from zero\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nuse std::f32;\nuse std::f64;\n\nfn f_gold(n: i32) -> i32 {\n    let fibo = 2.078087 * n as f64.log(f64::consts::E) + 1.672276;\n    round(fibo)\n}\n\nfn round(x: f32) -> i32 {\n    if x.fract() >= 0.5 {\n        (x.ceil() as i32).max(0)\n    } else {\n        (x.floor() as i32).min(0)\n    }\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror: cast cannot be followed by a method call\n --> main.rs:5:27\n  |\n5 |     let fibo = 2.078087 * n as f64.log(f64::consts::E) + 1.672276;\n  |                           ^^^^^^^^\n  |\nhelp: try surrounding the expression in parentheses\n  |\n5 |     let fibo = 2.078087 * (n as f64).log(f64::consts::E) + 1.672276;\n  |                           +        +\n\n\n\nerror[E0308]: mismatched types\n --> main.rs:6:11\n  |\n6 |     round(fibo)\n  |     ----- ^^^^ expected `f32`, found `f64`\n  |     |\n  |     arguments to this function are incorrect\n  |\nnote: function defined here\n --> main.rs:9:4\n  |\n9 | fn round(x: f32) -> i32 {\n  |    ^^^^^ ------\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nuse std::f32;\nuse std::f64;\n\nfn f_gold(n: i32) -> i32 {\n    let fibo = 2.078087 * (n as f64).log(f64::consts::E) + 1.672276;\n    round(fibo)\n}\n\nfn round(x: f32) -> i32 {\n    if x.fract() >= 0.5 {\n        (x.ceil() as i32).max(0)\n    } else {\n        (x.floor() as i32).min(0)\n    }\n}\n```",
+ "usage": {
+  "prompt_tokens": 743,
+  "completion_tokens": 141,
+  "total_tokens": 884
+ },
+ "latency_s": 119.41,
+ "time": "2026-12-16T04:53:54Z"
+}

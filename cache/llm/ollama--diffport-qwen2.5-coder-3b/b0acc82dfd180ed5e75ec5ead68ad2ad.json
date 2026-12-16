@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nlong long f_gold ( int n ) {\n  if ( n < 0 ) return 0;\n  if ( n <= 1 ) return 1;\n  double x = ( ( n * log10 ( n / M_E ) + log10 ( 2 * M_PI * n ) / 2.0 ) );\n  return floor ( x ) + 1;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i64\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn log10(x: f64) -> f64 {\n    x.log10()\n}\n\nfn floor(x: f64) -> i64 {\n    x.floor() as i64\n}\n\nfn f_gold(n: i32) -> i64 {\n    if n < 0 {\n        return 0;\n    }\n    if n <= 1 {\n        return 1;\n    }\n    let x = (n as f64 * log10((n as f64 / M_E)) + log10(2.0 * M_PI * n) / 2.0) as f64;\n    floor(x) + 1\n}\n```",
+ "usage": {
+  "prompt_tokens": 181,
+  "completion_tokens": 157,
+  "total_tokens": 338
+ },
+ "latency_s": 54.92,
+ "time": "2026-12-16T03:05:20Z"
+}

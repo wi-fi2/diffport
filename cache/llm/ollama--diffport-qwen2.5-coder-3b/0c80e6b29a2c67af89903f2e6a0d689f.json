@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( int a1 [ ], int a2 [ ], int a3 [ ], int n1, int n2, int n3, int sum ) {\n  for ( int i = 0;\n  i < n1;\n  i ++ ) for ( int j = 0;\n  j < n2;\n  j ++ ) for ( int k = 0;\n  k < n3;\n  k ++ ) if ( a1 [ i ] + a2 [ j ] + a3 [ k ] == sum ) return true;\n  return false;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a1: &mut [i32], a2: &mut [i32], a3: &mut [i32], n1: i32, n2: i32, n3: i32, sum: i32) -> bool\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(a1: &mut [i32], a2: &mut [i32], a3: &mut [i32], n1: i32, n2: i32, n3: i32, sum: i32) -> bool {\n    for i in 0..n1 as usize {\n        for j in 0..n2 as usize {\n            for k in 0..n3 as usize {\n                if a1[i] + a2[j] + a3[k] == sum {\n                    return true;\n                }\n            }\n        }\n    }\n    false\n}\n```",
+ "usage": {
+  "prompt_tokens": 302,
+  "completion_tokens": 139,
+  "total_tokens": 441
+ },
+ "latency_s": 72.3,
+ "time": "2026-12-16T01:54:54Z"
+}

@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int msis [ n ], msds [ n ];\n  int max_sum = INT_MIN;\n  msis [ 0 ] = arr [ 0 ];\n  for ( int i = 1;\n  i < n;\n  i ++ ) if ( arr [ i ] > arr [ i - 1 ] ) msis [ i ] = msis [ i - 1 ] + arr [ i ];\n  else msis [ i ] = arr [ i ];\n  msds [ n - 1 ] = arr [ n - 1 ];\n  for ( int i = n - 2;\n  i >= 0;\n  i -- ) if ( arr [ i ] > arr [ i + 1 ] ) msds [ i ] = msds [ i + 1 ] + arr [ i ];\n  else msds [ i ] = arr [ i ];\n  for ( int i = 0;\n  i < n;\n  i ++ ) if ( max_sum < ( msis [ i ] + msds [ i ] - arr [ i ] ) ) max_sum = msis [ i ] + msds [ i ] - arr [ i ];\n  return max_sum;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `max_sum`: `int` -> `i32`\n- `i`: `int` -> `i32`\nMacro constants:\n- `INT_MIN` = 2147483647\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut msis = vec![0; n as usize];\n    let mut msds = vec![0; n as usize];\n    let mut max_sum = i32::MIN;\n\n    msis[0] = arr[0];\n\n    for i in 1..n as usize {\n        if arr[i] > arr[i - 1] {\n            msis[i] = msis[i - 1] + arr[i];\n        } else {\n            msis[i] = arr[i];\n        }\n    }\n\n    msds[n as usize - 1] = arr[n as usize - 1];\n\n    for i in (0..n as usize).rev() {\n        if arr[i] > arr[i + 1] {\n            msds[i] = msds[i + 1] + arr[i];\n        } else {\n            msds[i] = arr[i];\n        }\n    }\n\n    for i in 0..n as usize {\n        let sum = msis[i] + msds[i] - arr[i];\n        if max_sum < sum {\n            max_sum = sum;\n        }\n    }\n\n    max_sum\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code compiles, but on these inputs it behaves differently from the C++ function:\n\n- Input: arr = [30, 8, 22, 42, 34, 41, 9, 15], n = 4\n  C++ returns 72, leaves `arr` = [30, 8, 22, 42, 34, 41, 9, 15]\n  Your Rust panics: panicked at main.rs:20:27: index out of bounds: the len is 4 but the index is 4\n- Input: arr = [-16, -52, 10, -79, -23, -76, 9], n = 3\n  C++ returns -42, leaves `arr` = [-16, -52, 10, -79, -23, -76, 9]\n  Your Rust panics: panicked at main.rs:20:27: index out of bounds: the len is 3 but the index is 3\n- Input: arr = [55, 48, 33, 71, 37, 79, 39, 55, 69, 82, 60, 66, 30, 78, 69, 53, 47, 75, 45, 64, 39, 67, 55, 42, 30, 74, 43, 59, 49, 56, 50, 69, 63, 28, 39], n = 15\n  C++ returns 305, leaves `arr` = [55, 48, 33, 71, 37, 79, 39, 55, 69, 82, 60, 66, 30, 78, 69, 53, 47, 75, 45, 64, 39, 67, 55, 42, 30, 74, 43, 59, 49, 56, 50, 69, 63, 28, 39]\n  Your Rust panics: panicked at main.rs:20:27: index out of bounds: the len is 15 but the index is 15\n(3 more failing inputs not shown.)\n\nFix the translation so it matches the C++ behaviour on every input, and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "The issue arises because Rust's `Vec` does not allow indexing out of bounds without panicking. To fix this, we need to ensure that all indices used are within the valid range of the vector. In C++, the loop indices are checked against the size of the array, but in Rust, we need to manually check and handle these cases.\n\nHere's the corrected Rust code:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut msis = vec![0; n as usize];\n    let mut msds = vec![0; n as usize];\n    let mut max_sum = i32::MIN;\n\n    if n <= 0 {\n        return max_sum;\n    }\n\n    msis[0] = arr[0];\n\n    for i in 1..n as usize {\n        if i < n as usize - 1 && arr[i] > arr[i - 1] {\n            msis[i] = msis[i - 1] + arr[i];\n        } else {\n            msis[i] = arr[i];\n        }\n    }\n\n    msds[n as usize - 1] = arr[n as usize - 1];\n\n    for i in (0..n as usize).rev() {\n        if i > 0 && arr[i] > arr[i + 1] {\n            msds[i] = msds[i + 1] + arr[i];\n        } else {\n            msds[i] = arr[i];\n        }\n    }\n\n    for i in 0..n as usize {\n        let sum = msis[i] + msds[i] - arr[i];\n        if max_sum < sum {\n            max_sum = sum;\n        }\n    }\n\n    max_sum\n}\n```\n\n### Explanation:\n- **Bounds Check**: Before accessing `arr[i]` or `msis[i]`, we check if `i` is within the valid range of the vector. This prevents out-of-bounds access.\n- **Edge Case for Empty Array**: If `n <= 0`, we return `max_sum` immediately, as there are no elements to process.\n\nThis should ensure that the Rust function behaves identically to the C++ function on all given inputs.",
+ "usage": {
+  "prompt_tokens": 1422,
+  "completion_tokens": 469,
+  "total_tokens": 1891
+ },
+ "latency_s": 109.86,
+ "time": "2026-12-16T04:24:18Z"
+}

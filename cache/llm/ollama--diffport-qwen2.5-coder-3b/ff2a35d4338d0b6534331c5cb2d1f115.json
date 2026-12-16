@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nfloat f_gold ( float a ) {\n  float area;\n  area = ( sqrt ( 5 * ( 5 + 2 * ( sqrt ( 5 ) ) ) ) * a * a ) / 4;\n  return area;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: f32) -> f32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `a`: `float` -> `f32`\n- `area`: `float` -> `f32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `( sqrt ( 5 * ( 5 + 2 * ( sqrt ( 5 ) ) ) ) * a * a ) / 4`: double -> float\n- `a`: float -> double\nLibrary calls, with the overload clang resolved:\n- `sqrt`: `double (double)` - returns double (float for a float argument)\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(a: f32) -> f32 {\n    let sqrt_5 = 5f32.sqrt();\n    let area = ((sqrt_5 * (5f32 + 2f32 * sqrt_5)) * a * a) / 4.0;\n    area\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code compiles, but on these inputs it behaves differently from the C++ function:\n\n- Input: a = 560.787749820518\n  C++ returns 541060.6875\n  Your Rust returns 1665213.5\n- Input: a = 1041.434197755505\n  C++ returns 1866004.375\n  Your Rust returns 5742970.5\n- Input: a = 3154.602485535861\n  C++ returns 17121360.0\n  Your Rust returns 52694128.0\n(27 more failing inputs not shown.)\n\nFix the translation so it matches the C++ behaviour on every input, and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "The issue arises from the precision of floating-point arithmetic in Rust. The expression `(sqrt_5 * (5f32 + 2f32 * sqrt_5))` results in a value that is too large for `f32` to represent accurately, leading to rounding errors. To fix this, we can use `f64` for intermediate calculations and then convert the final result back to `f32`. Here's the corrected code:\n\n```rust\nfn f_gold(a: f32) -> f32 {\n    let sqrt_5 = 5f64.sqrt();\n    let area = ((sqrt_5 * (5.0 + 2.0 * sqrt_5)) * a * a) / 4.0;\n    area as f32\n}\n```\n\nThis change ensures that the intermediate calculations are performed in `f64`, which has more precision, and then the final result is converted back to `f32` before returning it. This should match the behavior of the C++ function for all inputs.",
+ "usage": {
+  "prompt_tokens": 610,
+  "completion_tokens": 221,
+  "total_tokens": 831
+ },
+ "latency_s": 94.61,
+ "time": "2026-12-16T02:56:28Z"
+}

@@ -1,0 +1,43 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( string num ) {\n  int n = num . length ( );\n  if ( n == 0 && num [ 0 ] == '0' ) return true;\n  if ( n % 3 == 1 ) num = \"00\" + num;\n  if ( n % 3 == 2 ) num = \"0\" + num;\n  int gSum = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    int group = 0;\n    group += ( num [ i ++ ] - '0' ) * 100;\n    group += ( num [ i ++ ] - '0' ) * 10;\n    group += num [ i ] - '0';\n    gSum += group;\n  }\n  if ( gSum > 1000 ) {\n    num = to_string ( gSum );\n    n = num . length ( );\n    gSum = f_gold ( num );\n  }\n  return ( gSum == 999 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(num: String) -> bool\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `num`: `string` -> `String`\n- `n`: `int` -> `i32`\n- `gSum`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `group`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `num . length ( )`: size_t (unsigned long) -> int\n- `num [ 0 ]`: char -> int\n- `num [ i ++ ]`: char -> int\n- `i ++`: int -> size_t (unsigned long)\n- `num [ i ]`: char -> int\n- `i`: int -> size_t (unsigned long)\n- `f_gold ( num )`: bool -> int\nLibrary calls, with the overload clang resolved:\n- `to_string`: `string (int)`\nThe function is recursive.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(num: String) -> bool {\n    let n = num.len() as i32;\n    if n == 0 && num.chars().next().unwrap_or('0') == '0' {\n        return true;\n    }\n    if n % 3 == 1 {\n        num.push_str(\"00\");\n    } else if n % 3 == 2 {\n        num.push_str(\"0\");\n    }\n\n    let mut gSum = 0;\n    for i in (0..n).step_by(3) {\n        let group = ((num.chars().nth(i as usize).unwrap_or('0') as u8 - b'0') * 100\n            + (num.chars().nth((i + 1) as usize).unwrap_or('0') as u8 - b'0') * 10)\n            + (num.chars().nth((i + 2) as usize).unwrap_or('0') as u8 - b'0');\n        gSum += group;\n    }\n\n    if gSum > 1000 {\n        let new_num = format!(\"{}\", gSum);\n        num = new_num;\n        n = num.len() as i32;\n        gSum = f_gold(num);\n    }\n    gSum == 999\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0308]: mismatched types\n  --> main.rs:24:16\n   |\n12 |     let mut gSum = 0;\n   |                    - expected due to this value\n...\n24 |         gSum = f_gold(num);\n   |                ^^^^^^^^^^^ expected `u8`, found `bool`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(num: String) -> bool {\n    let n = num.len() as i32;\n    if n == 0 && num.chars().next().unwrap_or('0') == '0' {\n        return true;\n    }\n    if n % 3 == 1 {\n        num.push_str(\"00\");\n    } else if n % 3 == 2 {\n        num.push_str(\"0\");\n    }\n\n    let mut gSum = 0;\n    for i in (0..n).step_by(3) {\n        let group = ((num.chars().nth(i as usize).unwrap_or('0') as u8 - b'0') * 100\n            + (num.chars().nth((i + 1) as usize).unwrap_or('0') as u8 - b'0') * 10)\n            + (num.chars().nth((i + 2) as usize).unwrap_or('0') as u8 - b'0');\n        gSum += group;\n    }\n\n    if gSum > 1000 {\n        let new_num = format!(\"{}\", gSum);\n        num = new_num;\n        n = num.len() as i32;\n        gSum = f_gold(num);\n    }\n    gSum == 999\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0308]: mismatched types\n  --> main.rs:24:16\n   |\n12 |     let mut gSum = 0;\n   |                    - expected due to this value\n...\n24 |         gSum = f_gold(num);\n   |                ^^^^^^^^^^^ expected `u8`, found `bool`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nfn f_gold(num: String) -> bool {\n    let n = num.len() as i32;\n    if n == 0 && num.chars().next().unwrap_or('0') == '0' {\n        return true;\n    }\n    if n % 3 == 1 {\n        num.push_str(\"00\");\n    } else if n % 3 == 2 {\n        num.push_str(\"0\");\n    }\n\n    let mut gSum = 0;\n    for i in (0..n).step_by(3) {\n        let group = ((num.chars().nth(i as usize).unwrap_or('0') as u8 - b'0') * 100\n            + (num.chars().nth((i + 1) as usize).unwrap_or('0') as u8 - b'0') * 10)\n            + (num.chars().nth((i + 2) as usize).unwrap_or('0') as u8 - b'0');\n        gSum += group;\n    }\n\n    if gSum > 1000 {\n        let new_num = format!(\"{}\", gSum);\n        num = new_num;\n        n = num.len() as i32;\n        gSum = f_gold(num);\n    }\n    gSum == 999\n}\n```",
+ "usage": {
+  "prompt_tokens": 1357,
+  "completion_tokens": 279,
+  "total_tokens": 1636
+ },
+ "latency_s": 113.88,
+ "time": "2026-12-16T04:12:20Z"
+}

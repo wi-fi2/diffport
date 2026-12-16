@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int f_gold [ n ];\n  f_gold [ 0 ] = 1;\n  for ( int i = 1;\n  i < n;\n  i ++ ) {\n    f_gold [ i ] = 1;\n    for ( int j = 0;\n    j < i;\n    j ++ ) if ( arr [ i ] > arr [ j ] && f_gold [ i ] < f_gold [ j ] + 1 ) f_gold [ i ] = f_gold [ j ] + 1;\n  }\n  return * max_element ( f_gold, f_gold + n );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `max_element`: `int *(int *, int *)`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut f_gold = vec![1; n as usize];\n    \n    for i in 1..n {\n        f_gold[i as usize] = 1;\n        \n        for j in 0..i {\n            if arr[j as usize] > arr[i as usize] && f_gold[j as usize] + 1 > f_gold[i as usize] {\n                f_gold[i as usize] = f_gold[j as usize] + 1;\n            }\n        }\n    }\n    \n    *f_gold.iter().max().unwrap()\n}\n```",
+ "usage": {
+  "prompt_tokens": 399,
+  "completion_tokens": 140,
+  "total_tokens": 539
+ },
+ "latency_s": 63.77,
+ "time": "2026-12-16T03:16:11Z"
+}

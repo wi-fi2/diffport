@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  unordered_map < int, int > um;\n  int sum = 0, maxLen = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    sum += arr [ i ] == 0 ? - 1 : 1;\n    if ( sum == 1 ) maxLen = i + 1;\n    else if ( um . find ( sum ) == um . end ( ) ) um [ sum ] = i;\n    if ( um . find ( sum - 1 ) != um . end ( ) ) {\n      if ( maxLen < ( i - um [ sum - 1 ] ) ) maxLen = i - um [ sum - 1 ];\n    }\n  }\n  return maxLen;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashMap;\n\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut um = HashMap::new();\n    let mut sum = 0;\n    let mut maxLen = 0;\n\n    for i in 0..n as usize {\n        sum += if arr[i] == 0 { -1 } else { 1 };\n        if sum == 1 {\n            maxLen = i + 1;\n        } else if !um.contains_key(&sum) {\n            um.insert(sum, i);\n        }\n        if um.contains_key(&(sum - 1)) {\n            let prevIndex = *um.get(&(sum - 1)).unwrap();\n            if maxLen < (i as i32 - prevIndex) {\n                maxLen = i as i32 - prevIndex;\n            }\n        }\n    }\n\n    maxLen\n}\n```",
+ "usage": {
+  "prompt_tokens": 314,
+  "completion_tokens": 196,
+  "total_tokens": 510
+ },
+ "latency_s": 103.38,
+ "time": "2026-12-16T02:42:28Z"
+}

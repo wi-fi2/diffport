@@ -50,6 +50,7 @@ class LLM:
         self._lock = threading.Lock()
         self._last = 0.0
         self.calls = 0  # requests actually sent
+        self.used: set[Path] = set()  # cache files read or written
 
     @property
     def slug(self) -> str:
@@ -62,6 +63,7 @@ class LLM:
 
     def chat(self, messages: list[dict]) -> str:
         path = self.cache_dir / self.slug / f"{self.key(messages)}.json"
+        self.used.add(path)
         if path.exists():
             return json.loads(path.read_text())["response"]
         if self.offline:

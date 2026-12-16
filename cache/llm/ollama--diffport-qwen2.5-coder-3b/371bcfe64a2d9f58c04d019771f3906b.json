@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int res = 1;\n  for ( int i = 2;\n  i <= sqrt ( n );\n  i ++ ) {\n    int curr_sum = 1;\n    int curr_term = 1;\n    while ( n % i == 0 ) {\n      n = n / i;\n      curr_term *= i;\n      curr_sum += curr_term;\n    }\n    res *= curr_sum;\n  }\n  if ( n >= 2 ) res *= ( 1 + n );\n  return res;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn f_gold(n: i32) -> i32 {\n    let mut res = 1;\n    let sqrt_n = (n as f64).sqrt() as i32;\n    \n    for i in 2..=sqrt_n {\n        if n % i == 0 {\n            let mut curr_sum = 1;\n            let mut curr_term = 1;\n            \n            while n % i == 0 {\n                n /= i;\n                curr_term *= i;\n                curr_sum += curr_term;\n            }\n            \n            res *= curr_sum;\n        }\n    }\n    \n    if n >= 2 {\n        res *= (1 + n);\n    }\n    \n    res\n}\n```",
+ "usage": {
+  "prompt_tokens": 214,
+  "completion_tokens": 156,
+  "total_tokens": 370
+ },
+ "latency_s": 98.07,
+ "time": "2026-12-16T01:26:02Z"
+}

@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nstring f_gold ( string text, int s ) {\n  string result = \"\";\n  for ( int i = 0;\n  i < text . length ( );\n  i ++ ) {\n    if ( isupper ( text [ i ] ) ) result += char ( int ( text [ i ] + s - 65 ) % 26 + 65 );\n    else result += char ( int ( text [ i ] + s - 97 ) % 26 + 97 );\n  }\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(text: String, s: i32) -> String\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `text`: `string` -> `String`\n- `s`: `int` -> `i32`\n- `result`: `string` -> `String`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `i`: int -> size_t (unsigned long)\n- `isupper ( text [ i ] )`: int -> bool\n- `text [ i ]`: char -> int\n- `int ( text [ i ] + s - 65 ) % 26 + 65`: int -> char\n- `int ( text [ i ] + s - 97 ) % 26 + 97`: int -> char\nLibrary calls, with the overload clang resolved:\n- `isupper`: `int (int)` - returns int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(text: String, s: i32) -> String {\n    let mut result = String::new();\n    for i in 0..text.len() {\n        let c = text.as_bytes()[i] as char;\n        if c.is_uppercase() {\n            let new_char = ((c as u8 + s as u8 - b'A' as u8) % 26 + b'A' as u8) as char;\n            result.push(new_char);\n        } else {\n            let new_char = ((c as u8 + s as u8 - b'a' as u8) % 26 + b'a' as u8) as char;\n            result.push(new_char);\n        }\n    }\n    result\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code compiles, but on these inputs it behaves differently from the C++ function:\n\n- Input: text = \"11\", s = 14\n  C++ returns \"YY\"\n  Your Rust panics: panicked at main.rs:9:29: attempt to subtract with overflow\n- Input: text = \"75571\", s = 42\n  C++ returns \"a__a[\"\n  Your Rust panics: panicked at main.rs:9:29: attempt to subtract with overflow\n- Input: text = \"44649567\", s = 23\n  C++ returns \"KKMKPLMN\"\n  Your Rust panics: panicked at main.rs:9:29: attempt to subtract with overflow\n(2 more failing inputs not shown.)\n\nFix the translation so it matches the C++ behaviour on every input, and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "The issue arises because the subtraction operation `c as u8 + s as u8 - b'A' as u8` can result in a negative value if `s` is large enough to cause an overflow when subtracting from `b'A'`. To handle this, we need to ensure that the subtraction does not result in a negative value by using modulo arithmetic directly on the ASCII values.\n\nHere's the corrected Rust code:\n\n```rust\nfn f_gold(text: String, s: i32) -> String {\n    let mut result = String::new();\n    for c in text.chars() {\n        if c.is_uppercase() {\n            let new_char = ((c as u8 + s as u8 - b'A' as u8) % 26 + b'A' as u8) as char;\n            result.push(new_char);\n        } else if c.is_lowercase() {\n            let new_char = ((c as u8 + s as u8 - b'a' as u8) % 26 + b'a' as u8) as char;\n            result.push(new_char);\n        } else {\n            // If the character is not a letter, just append it as is\n            result.push(c);\n        }\n    }\n    result\n}\n```\n\n### Explanation:\n- **Character Check**: We first check if the character is uppercase or lowercase using `c.is_uppercase()` and `c.is_lowercase()`.\n- **Modulo Arithmetic**: For both uppercase and lowercase letters, we use modulo arithmetic to ensure that the subtraction does not result in a negative value. This is done by adding `b'A'` (or `b'a'`) back to the result of `(c as u8 + s as u8 - b'A' as u8) % 26`.\n- **Non-Letter Characters**: If the character is neither uppercase nor lowercase, we simply append it to the result without any changes.\n\nThis should now match the behavior of the C++ function for all inputs.",
+ "usage": {
+  "prompt_tokens": 808,
+  "completion_tokens": 412,
+  "total_tokens": 1220
+ },
+ "latency_s": 130.26,
+ "time": "2026-12-16T05:21:05Z"
+}

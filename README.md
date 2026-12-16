@@ -55,7 +55,71 @@ diffport verify ~/.cache/diffport/codegen/data/transcoder_evaluation_gfg/cpp/ADD
 # VERIFIED on the held-out inputs
 ```
 
-RESULTS_PLACEHOLDER
+## Results
+
+**Setup.** 150 functions sampled uniformly from the 562 that pass screening (seed 0). Model:
+`qwen2.5-coder:3b-instruct-q4_K_M` (Ollama digest `f72c60cabf62`, `num_ctx` 8192), run locally
+through Ollama 0.5.7 at temperature 0 with seed 0. A 3B local model was used because the free cloud
+tiers available for this run were exhausted or overloaded on the day (see Limits). K = 100
+held-out inputs per function, 30 feedback inputs, at most 3 repair turns. Toolchain: rustc and
+Clippy 1.100.1, Apple clang 21. 490 distinct model requests in all, every one cached in `cache/llm/`. The
+prompt format changed twice while the study ran (counterexamples ordered smallest first; compiler
+messages made independent of the build directory). Affected turns were regenerated, so every
+committed result comes from the final code, and an offline replay of all 150 functions reproduces
+all 600 (function, arm) verdicts and code hashes.
+
+| Arm | Verified on 100 held-out inputs | 95% CI | Compiles (gate) | Passes the 10 dataset tests | ...of those, diverge on held-out inputs | LLM calls |
+|---|---|---|---|---|---|---|
+| oneshot | 65/150 (43.3%) | 35.7-51.3% | 97/150 | 65/150 | 1/65 (1.5%, CI 0.3-8.2%) | 150 |
+| context | 76/150 (50.7%) | 42.7-58.6% | 101/150 | 77/150 | 1/77 (1.3%, CI 0.2-7.0%) | 150 |
+| compile_repair | 89/150 (59.3%) | 51.3-66.9% | 122/150 | 91/150 | 2/91 (2.2%, CI 0.6-7.7%) | 262 |
+| difftest_repair | 91/150 (60.7%) | 52.7-68.1% | 117/150 | 93/150 | 2/93 (2.2%, CI 0.6-7.5%) | 342 |
+
+| Step | Change in verified share | Paired bootstrap 95% CI | Gained | Lost | Exact McNemar p |
+|---|---|---|---|---|---|
+| oneshot -> context | +7.3 pts | +1.3 to +13.3 | 17 | 6 | 0.035 |
+| context -> compile_repair | +8.7 pts | +4.7 to +13.3 | 13 | 0 | 0.00024 |
+| compile_repair -> difftest_repair | +1.3 pts | +0.0 to +3.3 | 2 | 0 | 0.5 |
+| oneshot -> difftest_repair | +17.3 pts | +10.7 to +24.0 | 29 | 3 | 2.6e-06 |
+
+Raw per-port results are in [`results/ollama--diffport-qwen2.5-coder-3b/runs.jsonl`](results/ollama--diffport-qwen2.5-coder-3b/runs.jsonl)
+(every port's code, gate report, and pass counts on each pool), the inputs and C++ outputs in
+`pools.jsonl.gz` next to it, and the summary in `summary.json`.
+
+What the numbers say:
+
+- **The full ladder helps: 43.3% to 60.7% verified, +17.3 points (paired 95% CI +10.7 to +24.0).**
+  Nearly all of it comes from static context (+7.3) and compiler-error repair (+8.7).
+- **Static context helps on balance, not uniformly.** It turned 17 failing ports into verified ones
+  and 6 verified ones into failures. The model sees a different prompt, and a 3B model's output moves
+  with it.
+- **Compiler feedback fixed 21 of the 49 context ports that did not compile.** It only acts on ports
+  that do not build, so it cannot lose a verified one.
+- **Counterexamples added little for this model: +1.3 points, CI +0.0 to +3.3, 2 gained, 0 lost,
+  p = 0.5.** Of the 24 context ports that compiled but disagreed with C++ on the feedback inputs,
+  2 were fixed after one counterexample turn, 18 still disagreed after three, and 4 stopped compiling.
+  In 34 of those 68 turns the model sent back exactly the code it had been told was wrong. Both
+  fixes are the kind counterexamples should find: two factorials over `unsigned int`, which wrap in
+  C++, panicked in Rust (`attempt to multiply with overflow` on `n = 13`, `n = 27`, ...) until the
+  model switched to `wrapping_mul`.
+  This is a null result for a 3B model; it says nothing yet about larger models.
+- **The ten dataset tests rarely let a wrong port through for this model: 1 of 65 one-shot ports that
+  passed them diverged on held-out inputs (1.5%, CI 0.3 to 8.2%), and 2 of 93 after difftest repair.**
+  Most wrong ports here are wrong on ordinary inputs. The exceptions are the instructive ones: a
+  majority-element port that counts the whole slice instead of its first `n` elements passes all 10
+  dataset tests and all 30 feedback inputs and fails 4 of the 100 held-out ones, which also shows
+  that 30 random inputs are not enough either.
+- **No port used `unsafe`.** Clippy (non-gating) warnings in the model's code: 59 across the 97
+  one-shot ports that built, 75 across the 117 difftest-repair ports that built.
+
+**The dataset itself.** Of the 698 C++ programs, 15 are out of scope (2-D containers, GCC-only
+variable-length array initializers that clang rejects, and similar), 3 yield too few valid random
+inputs, and **118 are dropped as noisy: the gold function has undefined behaviour on its own dataset
+tests** (a sanitizer report, or `-O0` and `-O2` builds that disagree). Signed integer overflow alone
+accounts for 61 of them and out-of-bounds memory access for 32 (`PANGRAM_CHECKING`, for one, indexes
+an array with a variable left uninitialized for non-letter characters). A translation scored
+against such a test inherits whatever the C++ compiler happened to do. The full list with reasons
+is in [`data/selection.csv`](data/selection.csv).
 
 ## Method
 
@@ -116,7 +180,7 @@ with values (`INT_MAX = 2147483647`), and arithmetic on unsigned types, which wr
 | `oneshot` | the C++ function and the required Rust signature |
 | `context` | the same plus the static context |
 | `compile_repair` | the `context` port, then up to 3 turns showing rustc/Clippy errors |
-| `difftest_repair` | the `context` port, then up to 3 turns showing compiler errors or, once it builds, up to 3 feedback-pool inputs where it disagrees with C++ (input, C++ result, Rust result or panic message) |
+| `difftest_repair` | the `context` port, then up to 3 turns showing compiler errors or, once it builds, the 3 smallest feedback-pool inputs where it disagrees with C++ (input, C++ result, Rust result or panic message) |
 
 Both repair arms get the same turn budget, so their difference is what the counterexamples add.
 Every arm is scored on the held-out pool, which repair never sees.
@@ -148,7 +212,11 @@ call time and never stored.
   slightly different set of inputs.
 - **Small functions.** TransCoder-test functions are 5 to 40 lines of competitive-programming style
   C++. Nothing here says how the arms behave on real code with types, ownership and I/O.
-- **One model.** See the results for which model ran and why.
+- **One small model.** The study ran on a 3B local model because Gemini's free tier was at its
+  daily limit or answering in minutes, Groq's free models had under 50 requests left for the day,
+  and both are shared with other work. A 7B model did not fit the memory budget of this run. How
+  the arms compare for a stronger model is open, and the counterexample result in particular may
+  not carry over. Rerunning with `--model gemini:...` or `groq:...` needs only a key.
 - **The Rust signature is given.** Choosing a signature is part of real migration work; here it is
   fixed so that one driver can feed both programs.
 - **Model output is run on this machine.** Ports run with a CPU-time limit and no extra

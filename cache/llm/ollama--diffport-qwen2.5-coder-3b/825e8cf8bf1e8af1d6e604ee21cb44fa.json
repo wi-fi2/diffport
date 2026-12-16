@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  float fibo = 2.078087 * log ( n ) + 1.672276;\n  return round ( fibo );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn log(x: i32) -> f64 {\n    x as f64.log(10.0)\n}\n\nfn round(x: f64) -> i32 {\n    (x + 0.5).floor() as i32\n}\n\nfn f_gold(n: i32) -> i32 {\n    let fibo = 2.078087 * log(n) + 1.672276;\n    round(fibo)\n}\n```",
+ "usage": {
+  "prompt_tokens": 146,
+  "completion_tokens": 118,
+  "total_tokens": 264
+ },
+ "latency_s": 100.2,
+ "time": "2026-12-16T02:13:16Z"
+}

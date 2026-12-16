@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n, int p ) {\n  if ( n >= p ) return 0;\n  int result = 1;\n  for ( int i = 1;\n  i <= n;\n  i ++ ) result = ( result * i ) % p;\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32, p: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::cmp;\n\nfn factorial_mod(n: i32, p: i32) -> i32 {\n    let mut result = 1;\n    for i in 1..=n {\n        result = (result * i) % p;\n    }\n    result\n}\n\nfn f_gold(n: i32, p: i32) -> i32 {\n    if n >= p { return 0; }\n    factorial_mod(n, p)\n}\n```",
+ "usage": {
+  "prompt_tokens": 168,
+  "completion_tokens": 104,
+  "total_tokens": 272
+ },
+ "latency_s": 115.81,
+ "time": "2026-12-16T02:30:12Z"
+}

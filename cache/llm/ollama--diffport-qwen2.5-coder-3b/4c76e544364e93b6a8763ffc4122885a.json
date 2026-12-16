@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( string str ) {\n  stack < char > Stack;\n  for ( char ch : str ) {\n    if ( ch == ')' ) {\n      char top = Stack . top ( );\n      Stack . pop ( );\n      int elementsInside = 0;\n      while ( top != '(' ) {\n        elementsInside ++;\n        top = Stack . top ( );\n        Stack . pop ( );\n      }\n      if ( elementsInside < 1 ) {\n        return 1;\n      }\n    }\n    else Stack . push ( ch );\n  }\n  return false;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> bool\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `str`: `string` -> `String`\n- `__range1`: `string &` -> `&mut String`\n- `ch`: `char` -> `u8`\n- `top`: `char` -> `u8`\n- `elementsInside`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `ch`: char -> int\n- `top`: char -> int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::VecDeque;\n\nfn f_gold(str: String) -> bool {\n    let mut stack = VecDeque::new();\n    \n    for ch in str.chars() {\n        match ch {\n            ')' => {\n                if stack.pop_back().is_none() || *stack.back().unwrap() != '(' {\n                    return true;\n                }\n                \n                let mut elements_inside = 0;\n                while let Some(&top) = stack.pop_back() {\n                    if top == '(' {\n                        break;\n                    }\n                    elements_inside += 1;\n                }\n                \n                if elements_inside < 1 {\n                    return true;\n                }\n            },\n            _ => stack.push_back(ch),\n        }\n    }\n    \n    false\n}\n```",
+ "usage": {
+  "prompt_tokens": 352,
+  "completion_tokens": 152,
+  "total_tokens": 504
+ },
+ "latency_s": 100.75,
+ "time": "2026-12-16T01:20:38Z"
+}

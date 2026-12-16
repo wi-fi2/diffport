@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int res = 0;\n  for ( int i = 0;\n  i < n - 1;\n  i ++ ) res = res ^ ( i + 1 ) ^ arr [ i ];\n  res = res ^ arr [ n - 1 ];\n  return res;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut res = 0;\n    for i in 0..(n - 1) {\n        res ^= (i + 1) ^ arr[i];\n    }\n    res ^= arr[n as usize - 1];\n    res\n}\n```",
+ "usage": {
+  "prompt_tokens": 214,
+  "completion_tokens": 80,
+  "total_tokens": 294
+ },
+ "latency_s": 83.15,
+ "time": "2026-12-16T02:08:18Z"
+}

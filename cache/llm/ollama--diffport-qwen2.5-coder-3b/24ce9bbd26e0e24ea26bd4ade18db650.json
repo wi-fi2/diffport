@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n, int sum ) {\n  int curr_sum, i, j;\n  for ( i = 0;\n  i < n;\n  i ++ ) {\n    curr_sum = arr [ i ];\n    for ( j = i + 1;\n    j <= n;\n    j ++ ) {\n      if ( curr_sum == sum ) {\n        cout << \"Sum found between indexes \" << i << \" and \" << j - 1;\n        return 1;\n      }\n      if ( curr_sum > sum || j == n ) break;\n      curr_sum = curr_sum + arr [ j ];\n    }\n  }\n  cout << \"No subarray found\";\n  return 0;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32, sum: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `sum`: `int` -> `i32`\n- `curr_sum`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32, sum: i32) -> i32 {\n    for i in 0..n as usize {\n        let mut curr_sum = arr[i];\n        for j in (i + 1)..=n as usize {\n            if curr_sum == sum {\n                println!(\"Sum found between indexes {} and {}\", i, j - 1);\n                return 1;\n            }\n            if curr_sum > sum || j == n as usize {\n                break;\n            }\n            curr_sum += arr[j];\n        }\n    }\n    println!(\"No subarray found\");\n    0\n}\n```",
+ "usage": {
+  "prompt_tokens": 425,
+  "completion_tokens": 142,
+  "total_tokens": 567
+ },
+ "latency_s": 85.63,
+ "time": "2026-12-16T02:11:36Z"
+}

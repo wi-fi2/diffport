@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nlong long int f_gold ( int n ) {\n  long long int multiTerms = n * ( n + 1 ) / 2;\n  long long int sum = multiTerms;\n  for ( int i = 2;\n  i <= n;\n  i ++ ) {\n    multiTerms = multiTerms - ( i - 1 );\n    sum = sum + multiTerms * i;\n  }\n  return sum;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i64\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `multiTerms`: `long long` -> `i64`\n- `sum`: `long long` -> `i64`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `n * ( n + 1 ) / 2`: int -> long long\n- `( i - 1 )`: int -> long long\n- `i`: int -> long long\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32) -> i64 {\n    let mut multiTerms = n as i64 * (n + 1) / 2;\n    let mut sum = multiTerms;\n\n    for i in 2..=n {\n        multiTerms -= (i - 1) as i64;\n        sum += multiTerms * i as i64;\n    }\n\n    sum\n}\n```",
+ "usage": {
+  "prompt_tokens": 341,
+  "completion_tokens": 92,
+  "total_tokens": 433
+ },
+ "latency_s": 79.46,
+ "time": "2026-12-16T01:32:18Z"
+}

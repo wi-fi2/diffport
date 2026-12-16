@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( int x, int y ) {\n  return ( ( x ^ y ) < 0 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(x: i32, y: i32) -> bool\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(x: i32, y: i32) -> bool {\n    (x ^ y) < 0\n}\n```",
+ "usage": {
+  "prompt_tokens": 128,
+  "completion_tokens": 34,
+  "total_tokens": 162
+ },
+ "latency_s": 65.28,
+ "time": "2026-12-16T02:26:46Z"
+}

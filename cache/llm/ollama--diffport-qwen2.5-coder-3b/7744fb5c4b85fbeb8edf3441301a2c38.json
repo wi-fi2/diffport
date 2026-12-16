@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( int n ) {\n  return 1162261467 % n == 0;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> bool\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32) -> bool {\n    n % 1162261467 == 0\n}\n```",
+ "usage": {
+  "prompt_tokens": 181,
+  "completion_tokens": 36,
+  "total_tokens": 217
+ },
+ "latency_s": 108.99,
+ "time": "2026-12-16T01:14:48Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( string str ) {\n  int n = str . length ( );\n  if ( ( str [ n - 1 ] - '0' ) % 2 != 0 ) return false;\n  int digitSum = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) digitSum += ( str [ i ] - '0' );\n  return ( digitSum % 3 == 0 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> bool\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::str::Chars;\n\nfn is_odd(digit: u8) -> bool {\n    digit % 2 != 0\n}\n\nfn sum_of_digits(s: &String) -> u32 {\n    s.chars()\n        .map(|c| c.to_digit(10).unwrap())\n        .sum()\n}\n\nfn f_gold(str: String) -> bool {\n    let n = str.len();\n    if is_odd(str.chars().nth(n - 1).unwrap() as u8) {\n        return false;\n    }\n    let digit_sum = sum_of_digits(&str);\n    digit_sum % 3 == 0\n}\n```",
+ "usage": {
+  "prompt_tokens": 191,
+  "completion_tokens": 137,
+  "total_tokens": 328
+ },
+ "latency_s": 47.75,
+ "time": "2026-12-16T03:50:01Z"
+}

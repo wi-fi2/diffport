@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string str ) {\n  int result = 0;\n  for ( int i = 0;\n  i < str . size ( );\n  i ++ ) if ( i == ( str [ i ] - 'a' ) || i == ( str [ i ] - 'A' ) ) result ++;\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::char;\n\nfn is_alpha(c: char) -> bool {\n    c.is_alphabetic()\n}\n\nfn f_gold(str: String) -> i32 {\n    let mut result = 0;\n    for (i, c) in str.chars().enumerate() {\n        if i == c.to_ascii_lowercase() as usize - 'a' as usize || \n           i == c.to_ascii_uppercase() as usize - 'A' as usize {\n            result += 1;\n        }\n    }\n    result\n}\n```",
+ "usage": {
+  "prompt_tokens": 169,
+  "completion_tokens": 113,
+  "total_tokens": 282
+ },
+ "latency_s": 66.5,
+ "time": "2026-12-16T01:31:20Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int f [ n + 1 ];\n  int i;\n  f [ 0 ] = 0;\n  f [ 1 ] = 1;\n  f [ 2 ] = 1;\n  for ( i = 3;\n  i <= n;\n  i ++ ) f [ i ] = f [ f [ i - 1 ] ] + f [ i - f [ i - 1 ] ];\n  return f [ n ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32) -> i32 {\n    let mut f = vec![0; n as usize + 1];\n    f[0] = 0;\n    f[1] = 1;\n    f[2] = 1;\n\n    for i in 3..=n {\n        f[i as usize] = f[f[(i - 1) as usize]] + f[(i - f[(i - 1) as usize]) as usize];\n    }\n\n    f[n as usize]\n}\n```",
+ "usage": {
+  "prompt_tokens": 271,
+  "completion_tokens": 117,
+  "total_tokens": 388
+ },
+ "latency_s": 56.15,
+ "time": "2026-12-16T03:39:00Z"
+}

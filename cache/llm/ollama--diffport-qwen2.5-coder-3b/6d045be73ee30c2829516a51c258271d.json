@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string str ) {\n  int n = str . length ( );\n  int dp [ n + 1 ] [ n + 1 ];\n  for ( int i = 0;\n  i <= n;\n  i ++ ) for ( int j = 0;\n  j <= n;\n  j ++ ) dp [ i ] [ j ] = 0;\n  for ( int i = 1;\n  i <= n;\n  i ++ ) {\n    for ( int j = 1;\n    j <= n;\n    j ++ ) {\n      if ( str [ i - 1 ] == str [ j - 1 ] && i != j ) dp [ i ] [ j ] = 1 + dp [ i - 1 ] [ j - 1 ];\n      else dp [ i ] [ j ] = max ( dp [ i ] [ j - 1 ], dp [ i - 1 ] [ j ] );\n    }\n  }\n  return dp [ n ] [ n ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::cmp;\n\nfn max(a: i32, b: i32) -> i32 {\n    cmp::max(a, b)\n}\n\nfn f_gold(str: String) -> i32 {\n    let n = str.len();\n    let mut dp = vec![vec![0; n + 1]; n + 1];\n\n    for i in 1..=n {\n        for j in 1..=n {\n            if str.chars().nth(i - 1).unwrap() == str.chars().nth(j - 1).unwrap() && i != j {\n                dp[i][j] = 1 + dp[i - 1][j - 1];\n            } else {\n                dp[i][j] = max(dp[i][j - 1], dp[i - 1][j]);\n            }\n        }\n    }\n\n    dp[n][n]\n}\n```",
+ "usage": {
+  "prompt_tokens": 308,
+  "completion_tokens": 190,
+  "total_tokens": 498
+ },
+ "latency_s": 153.9,
+ "time": "2026-12-16T02:04:57Z"
+}

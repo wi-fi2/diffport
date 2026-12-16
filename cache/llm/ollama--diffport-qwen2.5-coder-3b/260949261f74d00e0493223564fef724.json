@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nlong long f_gold ( long long a, long long b, long long mod ) {\n  long long res = 0;\n  a %= mod;\n  while ( b ) {\n    if ( b & 1 ) res = ( res + a ) % mod;\n    a = ( 2 * a ) % mod;\n    b >>= 1;\n  }\n  return res;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: i64, b: i64, mod: i64) -> i64\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `a`: `long long` -> `i64`\n- `b`: `long long` -> `i64`\n- `mod`: `long long` -> `i64`\n- `res`: `long long` -> `i64`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `b`: long long -> bool\n- `b & 1`: long long -> bool\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(a: i64, b: i64, mod: i64) -> i64 {\n    let mut res = 0;\n    a %= mod;\n    while b != 0 {\n        if (b & 1) == 1 {\n            res = (res + a) % mod;\n        }\n        a = (2 * a) % mod;\n        b >>= 1;\n    }\n    res\n}\n```",
+ "usage": {
+  "prompt_tokens": 327,
+  "completion_tokens": 99,
+  "total_tokens": 426
+ },
+ "latency_s": 58.91,
+ "time": "2026-12-16T03:40:51Z"
+}

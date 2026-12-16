@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int k ) {\n  int cur = ( k * ( k - 1 ) ) + 1;\n  int sum = 0;\n  while ( k -- ) {\n    sum += cur;\n    cur += 2;\n  }\n  return sum;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(k: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `k`: `int` -> `i32`\n- `cur`: `int` -> `i32`\n- `sum`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `k --`: int -> bool\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(k: i32) -> i32 {\n    let mut cur = k * (k - 1) + 1;\n    let mut sum = 0;\n\n    while k > 0 {\n        sum += cur;\n        cur += 2;\n        k -= 1;\n    }\n\n    sum\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0384]: cannot assign to immutable argument `k`\n --> main.rs:8:9\n  |\n8 |         k -= 1;\n  |         ^^^^^^ cannot assign to immutable argument\n  |\nhelp: consider making this binding mutable\n  |\n1 | fn f_gold(mut k: i32) -> i32 {\n  |           +++\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nfn f_gold(mut k: i32) -> i32 {\n    let mut cur = k * (k - 1) + 1;\n    let mut sum = 0;\n\n    while k > 0 {\n        sum += cur;\n        cur += 2;\n        k -= 1;\n    }\n\n    sum\n}\n```",
+ "usage": {
+  "prompt_tokens": 465,
+  "completion_tokens": 75,
+  "total_tokens": 540
+ },
+ "latency_s": 80.37,
+ "time": "2026-12-16T04:42:02Z"
+}

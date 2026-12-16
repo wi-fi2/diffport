@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string str ) {\n  int result = 0;\n  for ( int i = 0;\n  i < str . size ( );\n  i ++ ) if ( i == ( str [ i ] - 'a' ) || i == ( str [ i ] - 'A' ) ) result ++;\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `str`: `string` -> `String`\n- `result`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `i`: int -> size_t (unsigned long)\n- `str [ i ]`: char -> int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(str: String) -> i32 {\n    let mut result = 0;\n    for i in 0..str.len() as u64 {\n        let char_value = str.as_bytes()[i] as i32;\n        if (char_value - 'a' as i32 == i || char_value - 'A' as i32 == i) {\n            result += 1;\n        }\n    }\n    result\n}\n```",
+ "usage": {
+  "prompt_tokens": 287,
+  "completion_tokens": 100,
+  "total_tokens": 387
+ },
+ "latency_s": 80.02,
+ "time": "2026-12-16T01:32:42Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr1 [ ], int arr2 [ ], int n1, int n2 ) {\n  int max = arr1 [ 0 ];\n  int min = arr2 [ 0 ];\n  int i;\n  for ( i = 1;\n  i < n1 && i < n2;\n  ++ i ) {\n    if ( arr1 [ i ] > max ) max = arr1 [ i ];\n    if ( arr2 [ i ] < min ) min = arr2 [ i ];\n  }\n  while ( i < n1 ) {\n    if ( arr1 [ i ] > max ) max = arr1 [ i ];\n    i ++;\n  }\n  while ( i < n2 ) {\n    if ( arr2 [ i ] < min ) min = arr2 [ i ];\n    i ++;\n  }\n  return max * min;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr1: &mut [i32], arr2: &mut [i32], n1: i32, n2: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr1`: `int *` -> `&mut [i32]`\n- `arr2`: `int *` -> `&mut [i32]`\n- `n1`: `int` -> `i32`\n- `n2`: `int` -> `i32`\n- `max`: `int` -> `i32`\n- `min`: `int` -> `i32`\n- `i`: `int` -> `i32`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr1: &mut [i32], arr2: &mut [i32], n1: i32, n2: i32) -> i32 {\n    let mut max = arr1[0];\n    let mut min = arr2[0];\n\n    for i in 1..n1.min(n2) as usize {\n        if arr1[i] > max {\n            max = arr1[i];\n        }\n        if arr2[i] < min {\n            min = arr2[i];\n        }\n    }\n\n    while i < n1 as usize {\n        if arr1[i] > max {\n            max = arr1[i];\n        }\n        i += 1;\n    }\n\n    while i < n2 as usize {\n        if arr2[i] < min {\n            min = arr2[i];\n        }\n        i += 1;\n    }\n\n    max * min\n}\n```",
+ "usage": {
+  "prompt_tokens": 488,
+  "completion_tokens": 197,
+  "total_tokens": 685
+ },
+ "latency_s": 48.33,
+ "time": "2026-12-16T03:14:43Z"
+}

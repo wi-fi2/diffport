@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nfloat f_gold ( int a ) {\n  float area = ( M_PI * a * a ) / 4.0;\n  return area;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: i32) -> f32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn f_gold(a: i32) -> f32 {\n    let pi = f64::consts::PI;\n    (pi * a as f64 * a as f64) / 4.0\n}\n```",
+ "usage": {
+  "prompt_tokens": 131,
+  "completion_tokens": 61,
+  "total_tokens": 192
+ },
+ "latency_s": 45.44,
+ "time": "2026-12-16T03:37:50Z"
+}

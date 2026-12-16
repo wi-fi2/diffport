@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int longest_start = - 1, longest_end = 0;\n  for ( int start = 0;\n  start < n;\n  start ++ ) {\n    int min = INT_MAX, max = INT_MIN;\n    for ( int end = start;\n    end < n;\n    end ++ ) {\n      int val = arr [ end ];\n      if ( val < min ) min = val;\n      if ( val > max ) max = val;\n      if ( 2 * min <= max ) break;\n      if ( end - start > longest_end - longest_start || longest_start == - 1 ) {\n        longest_start = start;\n        longest_end = end;\n      }\n    }\n  }\n  if ( longest_start == - 1 ) return n;\n  return ( n - ( longest_end - longest_start + 1 ) );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `longest_start`: `int` -> `i32`\n- `longest_end`: `int` -> `i32`\n- `start`: `int` -> `i32`\n- `min`: `int` -> `i32`\n- `max`: `int` -> `i32`\n- `end`: `int` -> `i32`\n- `val`: `int` -> `i32`\nMacro constants:\n- `INT_MAX` = 2147483647\n- `INT_MIN` = 2147483647\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut longest_start = -1;\n    let mut longest_end = 0;\n\n    for start in 0..n as usize {\n        let mut min_val = std::i32::MAX;\n        let mut max_val = std::i32::MIN;\n\n        for end in start..n as usize {\n            let val = arr[end];\n            if val < min_val {\n                min_val = val;\n            }\n            if val > max_val {\n                max_val = val;\n            }\n\n            if 2 * min_val <= max_val {\n                break;\n            }\n\n            if (end as i32 - start as i32) > longest_end as i32 - longest_start as i32\n                || longest_start == -1\n            {\n                longest_start = start as i32;\n                longest_end = end as i32;\n            }\n        }\n    }\n\n    if longest_start == -1 {\n        return n;\n    }\n\n    (n - (longest_end - longest_start + 1)) as i32\n}\n```",
+ "usage": {
+  "prompt_tokens": 536,
+  "completion_tokens": 249,
+  "total_tokens": 785
+ },
+ "latency_s": 118.58,
+ "time": "2026-12-16T01:23:27Z"
+}

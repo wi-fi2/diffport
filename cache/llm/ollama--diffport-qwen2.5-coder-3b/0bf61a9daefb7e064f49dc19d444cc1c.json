@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int N, int K ) {\n  int ans = 0;\n  int y = N / K;\n  int x = N % K;\n  ans = ( K * ( K - 1 ) / 2 ) * y + ( x * ( x + 1 ) ) / 2;\n  return ans;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(N: i32, K: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(N: i32, K: i32) -> i32 {\n    let y = N / K;\n    let x = N % K;\n\n    let k_factorial_div_2 = (K * (K - 1)) / 2;\n    let x_factorial_div_2 = (x * (x + 1)) / 2;\n\n    k_factorial_div_2 * y + x_factorial_div_2\n}\n```",
+ "usage": {
+  "prompt_tokens": 178,
+  "completion_tokens": 103,
+  "total_tokens": 281
+ },
+ "latency_s": 50.27,
+ "time": "2026-12-16T03:14:53Z"
+}

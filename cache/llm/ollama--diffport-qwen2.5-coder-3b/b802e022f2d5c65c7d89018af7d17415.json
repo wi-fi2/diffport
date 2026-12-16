@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\ndouble f_gold ( double side ) {\n  return ( ( side * side * side ) * ( sqrt ( 2 ) / 3 ) );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(side: f64) -> f64\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `side`: `double` -> `f64`\nLibrary calls, with the overload clang resolved:\n- `sqrt`: `double (int) noexcept` - returns double (float for a float argument)\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn f_gold(side: f64) -> f64 {\n    side.powi(3) * (2_f64.sqrt() / 3.0)\n}\n```",
+ "usage": {
+  "prompt_tokens": 216,
+  "completion_tokens": 48,
+  "total_tokens": 264
+ },
+ "latency_s": 68.43,
+ "time": "2026-12-16T03:13:01Z"
+}

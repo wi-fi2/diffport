@@ -36,6 +36,7 @@ def extract_code(reply: str) -> str:
 
 def compile_feedback(gate_report: dict) -> str:
     errs = "\n\n".join(gate_report.get("errors", []))
+    errs = re.sub(r"long-type-\d+\.txt", "long-type.txt", errs)  # rustc names this file at random
     if len(errs) > 3000:
         errs = errs[:3000] + "\n... (truncated)"
     return ("Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n"

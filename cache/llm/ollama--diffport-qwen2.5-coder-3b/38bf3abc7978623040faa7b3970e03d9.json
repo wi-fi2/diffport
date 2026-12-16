@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  if ( n < 0 ) return 0;\n  if ( n <= 1 ) return 1;\n  double digits = 0;\n  for ( int i = 2;\n  i <= n;\n  i ++ ) digits += log10 ( i );\n  return floor ( digits ) + 1;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `digits`: `double` -> `f64`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `floor ( digits ) + 1`: double -> int\nLibrary calls, with the overload clang resolved:\n- `log10`: `double (int) noexcept` - returns double\n- `floor`: `double (double)` - returns a floating value\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn f_gold(n: i32) -> i32 {\n    if n < 0 {\n        return 0;\n    }\n    if n <= 1 {\n        return 1;\n    }\n\n    let mut digits = 0.0;\n    for i in 2..=n {\n        digits += log10(i as f64);\n    }\n\n    (digits.floor() + 1) as i32\n}\n```",
+ "usage": {
+  "prompt_tokens": 328,
+  "completion_tokens": 103,
+  "total_tokens": 431
+ },
+ "latency_s": 40.74,
+ "time": "2026-12-16T02:47:03Z"
+}

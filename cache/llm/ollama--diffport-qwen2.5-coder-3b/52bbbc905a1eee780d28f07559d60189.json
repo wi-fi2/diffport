@@ -1,0 +1,35 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nlong long f_gold ( int n ) {\n  if ( n < 0 ) return 0;\n  if ( n <= 1 ) return 1;\n  double x = ( ( n * log10 ( n / M_E ) + log10 ( 2 * M_PI * n ) / 2.0 ) );\n  return floor ( x ) + 1;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i64\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `x`: `double` -> `f64`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `n`: int -> double\n- `floor ( x ) + 1`: double -> long long\nLibrary calls, with the overload clang resolved:\n- `log10`: `double (double)` - returns double\n- `floor`: `double (double)` - returns a floating value\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nuse std::f64;\n\nfn f_gold(n: i32) -> i64 {\n    if n < 0 {\n        return 0;\n    }\n    if n <= 1 {\n        return 1;\n    }\n\n    let x = (n as f64 * log10(n as f64 / M_E) + log10(2.0 * M_PI * n as f64) / 2.0) as f64;\n    (x.floor() + 1) as i64\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0425]: cannot find value `M_E` in this scope\n  --> main.rs:11:42\n   |\n11 |     let x = (n as f64 * log10(n as f64 / M_E) + log10(2.0 * M_PI * n as f64) / 2.0) as f64;\n   |                                          ^^^ not found in this scope\n\n\n\nerror[E0425]: cannot find value `M_PI` in this scope\n  --> main.rs:11:61\n   |\n11 |     let x = (n as f64 * log10(n as f64 / M_E) + log10(2.0 * M_PI * n as f64) / 2.0) as f64;\n   |                                                             ^^^^ not found in this scope\n\n\n\nerror[E0425]: cannot find function `log10` in this scope\n  --> main.rs:11:25\n   |\n11 |     let x = (n as f64 * log10(n as f64 / M_E) + log10(2.0 * M_PI * n as f64) / 2.0) as f64;\n   |                         ^^^^^ not found in this scope\n   |\nhelp: use the `.` operator to call the method `log10` on `f64`\n   |\n11 -     let x = (n as f64 * log10(n as f64 / M_E) + log10(2.0 * M_PI * n as f64) / 2.0) as f64;\n11 +     let x = (n as f64 * (n as f64 / M_E).log10() + log10(2.0 * M_PI * n as f64) / 2.0) as f64;\n   |\n\n\n\nerror[E0425]: cannot find function `log10` in this scope\n  --> main.rs:11:49\n   |\n11 |     let x = (n as f64 * log10(n as f64 / M_E) + log10(2.0 * M_PI * n as f64) / 2.0) as f64;\n   |                                                 ^^^^^ not found in this scope\n   |\nhelp: use the `.` operator to call the method `log10` on `f64`\n   |\n11 -     let x = (n as f64 * log10(n as f64 / M_E) + log10(2.0 * M_PI * n as f64) / 2.0) as f64;\n11 +     let x = (n as f64 * log10(n as f64 / M_E) + (2.0 * M_PI * n as f64).log10() / 2.0) as f64;\n   |\n\n\n\nerror[E0277]: cannot add `{integer}` to `f64`\n  --> main.rs:12:16\n   |\n12 |     (x.floor() + 1) as i64\n   |                ^ no implementation for `f64 + {integer}`\n   |\n   = help: the trait `std::ops::Add<{integer}>` is not implemented for `f64`\nhelp: the following other types implement trait `std::ops::Add<Rhs>`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/internal_macros.rs:22:8\n   |\n   = note: `&f64` implements `std::ops::Add<f64>`\n  ::: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/internal_macros.rs:33:8\n   |\n   = note: `f64` implements `std::ops::Add<&f64>`\n  ::: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/internal_macros.rs:44:8\n   |\n   = note: `&f64` implements `std::ops::Add`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/arith.rs:98:8\n   |\n   = note: `f64` implements `std::ops::Add`\n  ::: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/arith.rs:113:0\n   |\n   = note: in this macro invocation\n   = note: this error originates in the macro `forward_ref_binop` which comes from the expansion of the macro `add_impl` (in Nightly builds, run with -Z macro-backtrace for more info)\nhelp: consider using a floating-point literal by writing it with `.0`\n   |\n12 |     (x.floor() + 1.0) as i64\n   |                   ++\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn f_gold(n: i32) -> i64 {\n    if n < 0 {\n        return 0;\n    }\n    if n <= 1 {\n        return 1;\n    }\n\n    let x = (n as f64 * (n as f64 / M_E).log10() + (2.0 * M_PI * n as f64).log10() / 2.0) as f64;\n    (x.floor() + 1.0) as i64\n}\n```",
+ "usage": {
+  "prompt_tokens": 1712,
+  "completion_tokens": 126,
+  "total_tokens": 1838
+ },
+ "latency_s": 125.82,
+ "time": "2026-12-16T05:19:22Z"
+}

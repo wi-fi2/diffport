@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr1 [ ], int arr2 [ ], int m, int n, int x ) {\n  int count = 0;\n  int l = 0, r = n - 1;\n  while ( l < m && r >= 0 ) {\n    if ( ( arr1 [ l ] + arr2 [ r ] ) == x ) {\n      l ++;\n      r --;\n      count ++;\n    }\n    else if ( ( arr1 [ l ] + arr2 [ r ] ) < x ) l ++;\n    else r --;\n  }\n  return count;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr1: &mut [i32], arr2: &mut [i32], m: i32, n: i32, x: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr1: &mut [i32], arr2: &mut [i32], m: i32, n: i32, x: i32) -> i32 {\n    let mut count = 0;\n    let mut l = 0;\n    let mut r = (n as usize) - 1;\n\n    while l < m && r >= 0 {\n        if arr1[l as usize] + arr2[r as usize] == x {\n            l += 1;\n            r -= 1;\n            count += 1;\n        } else if arr1[l as usize] + arr2[r as usize] < x {\n            l += 1;\n        } else {\n            r -= 1;\n        }\n    }\n\n    count\n}\n```",
+ "usage": {
+  "prompt_tokens": 289,
+  "completion_tokens": 172,
+  "total_tokens": 461
+ },
+ "latency_s": 60.22,
+ "time": "2026-12-16T03:43:39Z"
+}

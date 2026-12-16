@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int count = 0;\n  if ( n % 2 == 0 ) {\n    count ++;\n    while ( n % 2 == 0 ) n = n / 2;\n  }\n  for ( int i = 3;\n  i <= sqrt ( n );\n  i = i + 2 ) {\n    if ( n % i == 0 ) {\n      count ++;\n      while ( n % i == 0 ) n = n / i;\n    }\n  }\n  if ( n > 2 ) count ++;\n  return count;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::f64;\n\nfn is_prime(num: i32) -> bool {\n    if num <= 1 {\n        return false;\n    }\n    for i in 2..=((num as f64).sqrt() as i32) {\n        if num % i == 0 {\n            return false;\n        }\n    }\n    true\n}\n\nfn f_gold(n: i32) -> i32 {\n    let mut count = 0;\n    if n % 2 == 0 {\n        count += 1;\n        while n % 2 == 0 {\n            n /= 2;\n        }\n    }\n    for i in (3..=n as f64).sqrt() as i32 + 1..=n {\n        if is_prime(i) && n % i == 0 {\n            count += 1;\n            while n % i == 0 {\n                n /= i;\n            }\n        }\n    }\n    if n > 2 {\n        count += 1;\n    }\n    count\n}\n```",
+ "usage": {
+  "prompt_tokens": 224,
+  "completion_tokens": 224,
+  "total_tokens": 448
+ },
+ "latency_s": 124.16,
+ "time": "2026-12-16T03:55:33Z"
+}

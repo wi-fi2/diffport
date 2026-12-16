@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int A [ ], int B [ ], int n ) {\n  sort ( A, A + n );\n  sort ( B, B + n );\n  int result = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) result += ( A [ i ] * B [ n - i - 1 ] );\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(A: &mut [i32], B: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(A: &mut [i32], B: &mut [i32], n: i32) -> i32 {\n    // Convert slices to vectors for sorting\n    let mut vec_a = A.to_vec();\n    let mut vec_b = B.to_vec();\n\n    // Sort the vectors\n    vec_a.sort_unstable();\n    vec_b.sort_unstable();\n\n    // Calculate the result\n    let mut result = 0;\n    for i in 0..n {\n        result += (vec_a[i as usize] * vec_b[(n - 1 - i) as usize]);\n    }\n\n    result\n}\n```",
+ "usage": {
+  "prompt_tokens": 233,
+  "completion_tokens": 139,
+  "total_tokens": 372
+ },
+ "latency_s": 118.63,
+ "time": "2026-12-16T02:44:48Z"
+}

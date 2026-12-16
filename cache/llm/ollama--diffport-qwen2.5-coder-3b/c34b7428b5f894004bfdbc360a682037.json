@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n, int a, int b, int c ) {\n  int dp [ n + 1 ];\n  memset ( dp, - 1, sizeof ( dp ) );\n  dp [ 0 ] = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    if ( dp [ i ] != - 1 ) {\n      if ( i + a <= n ) dp [ i + a ] = max ( dp [ i ] + 1, dp [ i + a ] );\n      if ( i + b <= n ) dp [ i + b ] = max ( dp [ i ] + 1, dp [ i + b ] );\n      if ( i + c <= n ) dp [ i + c ] = max ( dp [ i ] + 1, dp [ i + c ] );\n    }\n  }\n  return dp [ n ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32, a: i32, b: i32, c: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::cmp;\n\nfn max(a: i32, b: i32) -> i32 {\n    if a > b { a } else { b }\n}\n\nfn f_gold(n: i32, a: i32, b: i32, c: i32) -> i32 {\n    let mut dp = vec![i32::MIN; (n + 1) as usize];\n    dp[0] = 0;\n\n    for i in 0..=n {\n        if dp[i as usize] != i32::MIN {\n            if i + a <= n { dp[(i + a) as usize] = max(dp[i as usize] + 1, dp[(i + a) as usize]); }\n            if i + b <= n { dp[(i + b) as usize] = max(dp[i as usize] + 1, dp[(i + b) as usize]); }\n            if i + c <= n { dp[(i + c) as usize] = max(dp[i as usize] + 1, dp[(i + c) as usize]); }\n        }\n    }\n\n    dp[n as usize]\n}\n```",
+ "usage": {
+  "prompt_tokens": 310,
+  "completion_tokens": 254,
+  "total_tokens": 564
+ },
+ "latency_s": 53.34,
+ "time": "2026-12-16T02:25:31Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int num = n;\n  int dec_value = 0;\n  int base = 1;\n  int temp = num;\n  while ( temp ) {\n    int last_digit = temp % 10;\n    temp = temp / 10;\n    dec_value += last_digit * base;\n    base = base * 8;\n  }\n  return dec_value;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32) -> i32 {\n    let mut num = n;\n    let mut dec_value = 0;\n    let mut base = 1;\n\n    while num != 0 {\n        let last_digit = num % 10;\n        num /= 10;\n        dec_value += last_digit * base;\n        base *= 8;\n    }\n\n    dec_value\n}\n```",
+ "usage": {
+  "prompt_tokens": 186,
+  "completion_tokens": 90,
+  "total_tokens": 276
+ },
+ "latency_s": 40.08,
+ "time": "2026-12-16T03:36:18Z"
+}

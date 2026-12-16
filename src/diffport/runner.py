@@ -101,7 +101,8 @@ def _run_from(binary: str, lines: list[str], timeout: float) -> list[Outcome]:
     _reap(proc)
     for t in threads[:2]:
         t.join(timeout=2)
-    detail = "".join(err_chunks)[-1500:]
+    err = "".join(err_chunks)
+    detail = err if len(err) <= 2000 else err[:1200] + "\n...\n" + err[-700:]  # sanitizer headers come first
     if status == "crash" and proc.returncode == 0 and len(got) < len(lines):
         status, detail = "crash", detail or "exited early"
     got.append(Outcome(status, [], detail))

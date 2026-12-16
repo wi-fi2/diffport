@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int neg = 0, pos = 0;\n  int sum = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    sum += arr [ i ];\n    if ( arr [ i ] < 0 ) neg ++;\n    else pos ++;\n  }\n  return ( sum / abs ( neg - pos ) );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut neg = 0;\n    let mut pos = 0;\n    let mut sum = 0;\n\n    for &x in arr.iter() {\n        sum += x;\n        if x < 0 {\n            neg += 1;\n        } else {\n            pos += 1;\n        }\n    }\n\n    sum / (neg as i64 - pos as i64).abs() as i32\n}\n```",
+ "usage": {
+  "prompt_tokens": 231,
+  "completion_tokens": 117,
+  "total_tokens": 348
+ },
+ "latency_s": 118.45,
+ "time": "2026-12-16T01:58:31Z"
+}

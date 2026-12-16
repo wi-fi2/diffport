@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  if ( n < 3 ) return - 1;\n  int max_product = INT_MIN;\n  for ( int i = 0;\n  i < n - 2;\n  i ++ ) for ( int j = i + 1;\n  j < n - 1;\n  j ++ ) for ( int k = j + 1;\n  k < n;\n  k ++ ) max_product = max ( max_product, arr [ i ] * arr [ j ] * arr [ k ] );\n  return max_product;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `max_product`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\n- `k`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `max`: `const int &(const int &, const int &)` - returns the larger; both arguments have one type\nMacro constants:\n- `INT_MIN` = 2147483647\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    if n < 3 {\n        return -1;\n    }\n\n    let mut max_product = i32::MIN;\n\n    for i in 0..n - 2 {\n        for j in i + 1..n - 1 {\n            for k in j + 1..n {\n                max_product = std::cmp::max(max_product, arr[i] * arr[j] * arr[k]);\n            }\n        }\n    }\n\n    max_product\n}\n```",
+ "usage": {
+  "prompt_tokens": 448,
+  "completion_tokens": 125,
+  "total_tokens": 573
+ },
+ "latency_s": 45.91,
+ "time": "2026-12-16T02:09:33Z"
+}

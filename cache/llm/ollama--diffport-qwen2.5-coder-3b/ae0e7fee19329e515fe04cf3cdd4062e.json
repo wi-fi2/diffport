@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nlong f_gold ( int n, int k ) {\n  long total = k;\n  int mod = 1000000007;\n  int same = 0, diff = k;\n  for ( int i = 2;\n  i <= n;\n  i ++ ) {\n    same = diff;\n    diff = total * ( k - 1 );\n    diff = diff % mod;\n    total = ( same + diff ) % mod;\n  }\n  return total;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32, k: i32) -> i64\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `k`: `int` -> `i32`\n- `total`: `long` -> `i64`\n- `mod`: `int` -> `i32`\n- `same`: `int` -> `i32`\n- `diff`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `k`: int -> long\n- `total * ( k - 1 )`: long -> int\n- `( k - 1 )`: int -> long\n- `( same + diff ) % mod`: int -> long\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32, k: i32) -> i64 {\n    let mut total = k as i64;\n    let mod_val = 1_000_000_007;\n    let mut same = 0;\n    let mut diff = k as i64;\n\n    for i in 2..=n {\n        same = diff;\n        diff = (total * (k - 1) % mod_val) as i64;\n        total = ((same + diff) % mod_val) as i64;\n    }\n\n    total\n}\n```",
+ "usage": {
+  "prompt_tokens": 407,
+  "completion_tokens": 134,
+  "total_tokens": 541
+ },
+ "latency_s": 63.2,
+ "time": "2026-12-16T02:47:53Z"
+}

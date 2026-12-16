@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( string str, int n ) {\n  int len = str . length ( );\n  if ( len >= n ) return true;\n  return false;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String, n: i32) -> bool\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `str`: `string` -> `String`\n- `n`: `int` -> `i32`\n- `len`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `str . length ( )`: size_t (unsigned long) -> int\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(str: String, n: i32) -> bool {\n    let len = str.len() as i32;\n    len >= n\n}\n```",
+ "usage": {
+  "prompt_tokens": 249,
+  "completion_tokens": 39,
+  "total_tokens": 288
+ },
+ "latency_s": 127.05,
+ "time": "2026-12-16T01:45:46Z"
+}

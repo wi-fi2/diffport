@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( string num ) {\n  int length = num . size ( );\n  if ( length == 1 && num [ 0 ] == '0' ) return true;\n  if ( length % 3 == 1 ) {\n    num += \"00\";\n    length += 2;\n  }\n  else if ( length % 3 == 2 ) {\n    num += \"0\";\n    length += 1;\n  }\n  int sum = 0, p = 1;\n  for ( int i = length - 1;\n  i >= 0;\n  i -- ) {\n    int group = 0;\n    group += num [ i -- ] - '0';\n    group += ( num [ i -- ] - '0' ) * 10;\n    group += ( num [ i ] - '0' ) * 100;\n    sum = sum + group * p;\n    p *= ( - 1 );\n  }\n  sum = abs ( sum );\n  return ( sum % 13 == 0 );\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(num: String) -> bool\n```\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::str::Chars;\n\nfn f_gold(num: String) -> bool {\n    let mut chars = num.chars();\n    let length = num.len();\n\n    // Handle single '0' case\n    if length == 1 && chars.next().unwrap() == '0' {\n        return true;\n    }\n\n    // Adjust length for 3-digit groups\n    if length % 3 == 1 {\n        chars.insert(0, '0');\n        chars.insert(0, '0');\n        length += 2;\n    } else if length % 3 == 2 {\n        chars.insert(0, '0');\n        length += 1;\n    }\n\n    let mut sum = 0;\n    let mut p = 1;\n\n    for i in (0..length).rev() {\n        let mut group = 0;\n        group += chars.nth(i - 2).unwrap().to_digit(10).unwrap() as i32;\n        group += chars.nth(i - 1).unwrap().to_digit(10).unwrap() as i32 * 10;\n        group += chars.nth(i).unwrap().to_digit(10).unwrap() as i32 * 100;\n        sum = sum + group * p;\n        p *= -1;\n    }\n\n    sum.abs() % 13 == 0\n}\n```",
+ "usage": {
+  "prompt_tokens": 318,
+  "completion_tokens": 292,
+  "total_tokens": 610
+ },
+ "latency_s": 107.82,
+ "time": "2026-12-16T02:38:19Z"
+}
