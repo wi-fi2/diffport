@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>diffport: C++ to Rust ports checked against the C++ itself</title>
+    <meta name="description" content="An ablation study of LLM C++-to-Rust translation, verified by differential testing against the C++ program on {{fmt.inputs}} inputs per function: {{fmt.from}}% to {{fmt.to}}% verified on {{fmt.n}} functions with a local 3B model." />
+    <meta name="theme-color" content="#FCFAF4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="diffport: a proof sheet, with honest bounds" />
+    <meta property="og:description" content="LLM C++-to-Rust ports checked against the C++ program itself: {{fmt.from}}% to {{fmt.to}}% verified on {{fmt.n}} functions." />
+    <meta property="og:url" content="https://wi-fi2.github.io/diffport/" />
+    <meta property="og:image" content="https://wi-fi2.github.io/diffport/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/diffport/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://wi-fi2.github.io/diffport/" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="mark" href="./" aria-label="diffport home"><span class="mark-cpp">C++</span><span class="mark-eq" aria-hidden="true">≟</span><span class="mark-rs">Rust</span><span class="mark-name">diffport</span></a>
+      <nav aria-label="Sections">
+        <a href="#problem">Problem</a>
+        <a href="#how">Method</a>
+        <a href="#results">Results</a>
+        <a href="#try">Port browser</a>
+        <a href="#limits">Limits</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">An LLM ports C++ to Rust. The C++ program decides if the port is right.</h1>
+          <p class="lede">On {{fmt.n}} TransCoder-test functions and one local {{fmt.params}} model, the share of ports that agree with the C++ on every one of their {{fmt.inputs}} inputs rose from <a class="fig" href="{{src.summary}}">{{fmt.from}}%</a> one-shot to <a class="fig" href="{{src.summary}}">{{fmt.to}}%</a> with static context and repair: {{fmt.whole_diff}} points, paired 95% interval {{fmt.whole_ci}}.</p>
+          <p class="hero-meta">"Verified" means it built, then matched the C++ on the dataset's {{fmt.k_dataset}} tests, {{fmt.k_feedback}} feedback inputs and {{fmt.k_eval}} held-out inputs. Bounded evidence, not proof.</p>
+        </div>
+        <figure class="hero-fig">
+          {{ladder_svg}}
+          <figcaption>Verified share by arm, with Wilson 95% intervals. Each arm adds one step to the one before; clang_facts is a side arm. <a href="{{src.summary}}">summary.json</a></figcaption>
+        </figure>
+      </section>
+
+      <section id="problem" class="sec" aria-labelledby="problem-title">
+        <h2 id="problem-title">The problem: passing tests is not agreeing</h2>
+        <div class="two">
+          <div>
+            <h3>Tests pass while behaviour differs</h3>
+            <p>TransCoder-test scores a translation by ten unit tests. A port can pass all ten and still disagree with the C++ elsewhere: here, <a class="fig" href="{{src.summary}}">{{fmt.oneshot_div}}</a> one-shot ports that passed the dataset tests diverged on held-out inputs ({{fmt.oneshot_div_pct}}%, interval {{fmt.oneshot_div_ci}}), and {{fmt.dr_div}} after repair. Rare for this model, and instructive when it happens.</p>
+          </div>
+          <div>
+            <h3>The benchmark itself is noisy</h3>
+            <p>Of {{fmt.total}} C++ programs, <a class="fig" href="{{src.selection}}">{{fmt.noisy}}</a> have undefined behaviour on their own dataset tests: a sanitizer report, or <code>-O0</code> and <code>-O2</code> builds that disagree. A translation scored against such a test inherits whatever the compiler happened to do. They are dropped, and the reasons are recorded.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="sec" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="pipeline">
+          <li><h3>Sanitizer oracle</h3><p>The C++ is built with ASan and UBSan at <code>-O0</code> and <code>-O2</code>. An input counts only if both builds finish cleanly and agree.</p></li>
+          <li><h3>Clang context</h3><p>clang's typed AST supplies what C++ leaves implicit: variable types with Rust counterparts, implicit casts, resolved overloads, macro values, wrapping arithmetic.</p></li>
+          <li><h3>rustc and Clippy gate</h3><p>The port must build under <code>clippy-driver -D clippy::correctness</code> with rustc {{fmt.rustc}}. Other warnings are recorded, not gated.</p></li>
+          <li><h3>Difftest</h3><p>C++ and Rust run on the same inputs; return values and caller-visible buffers are compared. Three disjoint pools: {{fmt.k_dataset}} dataset tests, {{fmt.k_feedback}} feedback, {{fmt.k_eval}} held-out.</p></li>
+          <li><h3>Repair</h3><p>Up to three turns with compiler errors, or with the three smallest feedback inputs where the port disagrees. The held-out pool is never shown to the model.</p></li>
+        </ol>
+      </section>
+
+      <section id="results" class="sec" aria-labelledby="results-title">
+        <h2 id="results-title">Results</h2>
+        <p class="note">{{fmt.n}} functions, model <code>{{fmt.model}}</code> ({{fmt.params}}, {{fmt.quant}}, {{fmt.server}}), temperature 0. The {{fmt.calls}} model calls are {{fmt.distinct}} distinct requests, all cached in the repo so the study replays offline.</p>
+
+        <div class="result">
+          <h3>What each step adds</h3>
+          <p>Paired differences in verified share, with Newcombe 95% intervals and exact McNemar p-values. The three ladder steps are one family, Holm-adjusted. Compiler-error repair is the clearest step: of {{fmt.cr_notbuild}} context ports that did not build, {{fmt.cr_nowbuild}} were made to build and {{fmt.cr_verified}} verified.</p>
+          <div class="chart" data-mount="forest"><p class="noscript">This chart needs JavaScript; summary.md in the repository has the same table.</p></div>
+        </div>
+
+        <div class="result">
+          <h3>Every arm</h3>
+          <div class="chart" data-mount="arms"><p class="noscript">This table needs JavaScript; summary.md in the repository has it.</p></div>
+        </div>
+
+        <div class="result">
+          <h3>What the screen dropped</h3>
+          <p>Of {{fmt.total}} files, {{fmt.eligible}} were eligible, {{fmt.unsupported}} use types out of scope, and {{fmt.noisy}} were dropped because the gold function has undefined behaviour on its own tests. Below, by the kind recorded for each in <code>data/selection.csv</code>. The dataset also repeats itself: {{fmt.dup_files}} files in {{fmt.dup_groups}} groups share one <code>f_gold</code> once comments and whitespace are removed; sampling skips repeats.</p>
+          <div class="chart" data-mount="noisy"><p class="noscript">This chart needs JavaScript; data/selection.csv in the repository lists every file.</p></div>
+        </div>
+      </section>
+
+      <section id="try" class="sec" aria-labelledby="try-title">
+        <h2 id="try-title">Port browser</h2>
+        <p class="note">Pick a function to read the C++ beside each arm's Rust port, and see how the port fared on all {{fmt.inputs}} inputs. The instructive cases come first.</p>
+        <div class="browser" data-mount="browser"><p class="noscript">The port browser needs JavaScript. Every port's code and pass counts are in results/…/runs.jsonl.</p></div>
+      </section>
+
+      <section id="limits" class="sec limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">Honest limits</h2>
+        <ul class="limit-list">
+          <li><strong>Counterexample repair had no detectable effect: {{fmt.step3_diff}} points, interval {{fmt.step3_ci}}, {{fmt.step3_gained}} gained and {{fmt.step3_lost}} lost, p = {{fmt.step3_p}}.</strong> Of {{fmt.dr_diverging}} context ports that built but disagreed on feedback inputs, {{fmt.dr_fixed}} was verified after a counterexample turn, {{fmt.dr_still}} still disagreed after three, and {{fmt.dr_stopped}} stopped building. In {{fmt.dr_unchanged}} of {{fmt.dr_turns}} turns the model sent back the code it had been told was wrong. <a href="{{src.summary}}">Source</a></li>
+          <li><strong>One {{fmt.params}} model.</strong> A single quantized model on a laptop. How the arms compare for a stronger model is open; the counterexample null in particular may not carry over.</li>
+          <li><strong>Bounded evidence, not proof.</strong> {{fmt.inputs}} inputs per function, drawn from a domain inferred from ten examples. A port can agree on all of them and still be wrong.</li>
+          <li><strong>The hardest cases are excluded.</strong> Inputs where the C++ has undefined behaviour are discarded and {{fmt.noisy}} functions are dropped, which removes signed overflow, where C++ and Rust differ most. Unsigned wrap-around, which is defined, is kept.</li>
+          <li><strong>Repair keeps the last port, not the best.</strong> In {{fmt.dr_worse}} of the {{fmt.dr_diverging}} counterexample conversations the final port is worse than the one it started from.</li>
+          <li><strong>Small functions, given signatures.</strong> Competitive-programming C++ with the Rust signature fixed by the tool; nothing here says how the arms behave on real code with ownership and I/O.</li>
+        </ul>
+      </section>
+
+      <section id="links" class="sec" aria-labelledby="links-title">
+        <h2 id="links-title">Links</h2>
+        <ul class="links">
+          <li><a href="https://github.com/wi-fi2/diffport">Repository</a> <span>code, method and the full README</span></li>
+          <li><a href="https://github.com/wi-fi2/diffport/blob/{{sha}}/results/ollama--diffport-qwen2.5-coder-3b/summary.md">summary.md</a> <span>every table on this page</span></li>
+          <li><a href="https://github.com/wi-fi2/diffport/tree/{{sha}}/results/ollama--diffport-qwen2.5-coder-3b">runs.jsonl and pools.jsonl.gz</a> <span>each port's code, verdicts, and the inputs with C++ outputs</span></li>
+          <li><a href="{{src.selection}}">data/selection.csv</a> <span>all {{fmt.total}} files with the reason each was kept or dropped</span></li>
+        </ul>
+        <p class="attrib">Function sources, inputs, C++ outputs and model ports shown here derive from TransCoder-test (<a href="https://github.com/facebookresearch/CodeGen">facebookresearch/CodeGen</a>, Rozière et al., 2020), built from GeeksforGeeks programs and released under <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>. See the repo's <a href="https://github.com/wi-fi2/diffport/blob/{{sha}}/DATA_LICENSE">DATA_LICENSE</a> and <a href="https://github.com/wi-fi2/diffport/blob/{{sha}}/NOTICE">NOTICE</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Vaibhav Arya · <a href="https://github.com/wi-fi2">GitHub ↗</a> · <a href="https://github.com/wi-fi2/diffport/tree/{{sha}}/site">Source for this page</a> · Numbers from <a href="https://github.com/wi-fi2/diffport/tree/{{sha}}/results">results/ @ {{short}}</a></p>
+    </footer>
+  </body>
+</html>
