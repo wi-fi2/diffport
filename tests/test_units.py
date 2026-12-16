@@ -239,6 +239,14 @@ def test_steps_are_holm_adjusted():
     assert all(c["holm_p"] >= c["mcnemar_p"] for c in s["comparisons"])
 
 
+def test_strip_library_notes_keeps_only_what_clang_reports():
+    from diffport.context import Facts, strip_library_notes
+    f = Facts(variables={"n": "`int` -> `i32`"}, calls={"pow": "double (double, double)", "foo": "int (int)"})
+    assert strip_library_notes(f.render()) == f.render(notes=False)
+    assert "truncates" in f.render() and "truncates" not in f.render(notes=False)
+    assert strip_library_notes("no notes here") == "no notes here"
+
+
 def test_source_key_ignores_comments_and_layout():
     from diffport.dataset import source_key
     a = "int f_gold(int n) {\n  // product\n  return n * 2;\n}\n"

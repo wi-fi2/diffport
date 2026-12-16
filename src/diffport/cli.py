@@ -278,7 +278,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--workers", type=int, default=3)
     s.add_argument("--limit", type=int, default=0)
 
-    s = sub.add_parser("study", help="run the four arms on the selected functions")
+    s = sub.add_parser("study", help="run the five arms on the selected functions")
     pools(s)
     s.add_argument("--model", required=True, help="provider:model, e.g. gemini:gemma-4-31b-it")
     s.add_argument("--n", type=int, default=0, help="sample this many eligible functions (0: all)")

@@ -112,6 +112,7 @@ def test_arms_follow_the_protocol():
     llm = ScriptedLLM()
     rows = {r["arm"]: r for r in run_case(case, orc, llm)}
     assert not rows["oneshot"]["gate"]  # `r` is not mutable
+    assert rows["clang_facts"]["gate"] and not rows["clang_facts"]["verified"]
     assert rows["context"]["gate"] and not rows["context"]["verified"]
     assert rows["compile_repair"]["turns"] == 0 and not rows["compile_repair"]["verified"]
     assert rows["difftest_repair"]["turns"] == 1 and rows["difftest_repair"]["verified"]
@@ -140,7 +141,7 @@ def test_run_study_writes_every_arm_and_stops_on_quota(tmp_path):
     case, orc = _setup("FACTORIAL_MOD")
     info = run_study(iter([(case, orc)]), ScriptedLLM(), tmp_path / "runs.jsonl", log=lambda *a, **k: None)
     lines = (tmp_path / "runs.jsonl").read_text().splitlines()
-    assert info["completed"] == 1 and len(lines) == 4 and info["stopped"] is None
+    assert info["completed"] == 1 and len(lines) == 5 and info["stopped"] is None
 
     class Exhausted:
         def chat(self, messages):

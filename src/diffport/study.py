@@ -1,7 +1,10 @@
-"""The ablation: four arms per function, each a cumulative step.
+"""The ablation: a ladder of cumulative steps per function, plus one side arm.
 
 - oneshot: one request with the C++ source and the required Rust signature.
-- context: the same request plus static facts from clang's AST (see context.py).
+- clang_facts: the same request plus the static facts read from clang's AST (see context.py),
+  without the hand-written notes on library calls. A side arm: it shows how much of the context
+  arm's effect needs the curated notes.
+- context: the same request plus the static facts and the hand-written library notes.
 - compile_repair: starts from the context port; up to 3 more turns that show the rustc/Clippy errors.
 - difftest_repair: starts from the context port; up to 3 more turns that show compiler errors or,
   once it compiles, up to three inputs from the feedback pool where it disagrees with C++.
@@ -19,13 +22,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .check import evaluate
-from .context import context_for
+from .context import context_for, strip_library_notes
 from .dataset import Case
 from .llm import LLM, QuotaExhausted
 from .oracle import Oracle
 from .translate import SYSTEM, compile_feedback, counterexample_feedback, extract_code, prompt
 
-ARMS = ("oneshot", "context", "compile_repair", "difftest_repair")
+ARMS = ("oneshot", "clang_facts", "context", "compile_repair", "difftest_repair")
 
 
 def _record(case: Case, arm: str, code: str, ev: dict, turns: int, calls: int) -> dict:
@@ -70,7 +73,12 @@ def run_case(case: Case, orc: Oracle, llm: LLM, max_turns: int = 3) -> list[dict
     code = extract_code(reply)
     rows.append(_record(case, "oneshot", code, evaluate(case, orc, code), 0, 1))
 
-    ctx = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt(case, case.context or context_for(case.source))}]
+    context = case.context or context_for(case.source)
+    facts = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt(case, strip_library_notes(context))}]
+    code_f = extract_code(llm.chat(facts))  # the same request as `context` when no call has a note: a cache hit
+    rows.append(_record(case, "clang_facts", code_f, evaluate(case, orc, code_f), 0, 1))
+
+    ctx = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt(case, context)}]
     reply_c = llm.chat(ctx)
     code_c = extract_code(reply_c)
     ev_c = evaluate(case, orc, code_c)

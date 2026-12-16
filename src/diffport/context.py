@@ -7,7 +7,8 @@ leaves implicit and Rust makes explicit:
 - the width and signedness of every variable (`long` is 64-bit here, `unsigned` wraps);
 - implicit conversions (int -> double, char -> int, int * int widened only after the multiply);
 - the resolved signature of every library call (`abs(int)`, `pow(double, double)`, `sqrt(int)`
-  converting to double), with a note on the Rust equivalent for common ones;
+  converting to double), with a hand-written note for common ones (LIB_NOTES below: these are
+  curated, not read from the AST, and `strip_library_notes` removes them for the clang_facts arm);
 - macro constants with their values (INT_MAX = 2147483647);
 - arithmetic on unsigned and size_t values, which wraps in C++ and panics in checked Rust.
 """
@@ -19,6 +20,7 @@ from dataclasses import dataclass, field
 from .ctypes import SCALARS, Unsupported, parse_ctype
 from .toolchain import ast_dump
 
+# Hand-written notes on common library calls, appended to the resolved signature clang reports.
 LIB_NOTES = {
     "abs": "integer absolute value", "fabs": "float absolute value",
     "pow": "takes and returns double; casting the result back to an integer truncates",
@@ -50,7 +52,7 @@ class Facts:
     wrapping: list[tuple[str, str]] = field(default_factory=list)  # (unsigned arithmetic snippet, its type)
     recursive: bool = False
 
-    def render(self) -> str:
+    def render(self, notes: bool = True) -> str:
         out = []
         if self.variables:
             out.append("Variable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):")
@@ -61,7 +63,7 @@ class Facts:
         if self.calls:
             out.append("Library calls, with the overload clang resolved:")
             for name, typ in self.calls.items():
-                note = LIB_NOTES.get(name.split("::")[-1])
+                note = LIB_NOTES.get(name.split("::")[-1]) if notes else None
                 out.append(f"- `{name}`: `{typ}`" + (f" - {note}" if note else ""))
         if self.constants:
             out.append("Macro constants:")
@@ -172,3 +174,17 @@ def extract(source: str) -> Facts:
 
 def context_for(source: str) -> str:
     return extract(source).render()
+
+
+def strip_library_notes(context: str) -> str:
+    """The context without the hand-written LIB_NOTES: what clang's AST says, and nothing curated.
+
+    Works on the rendered text, so a replay from committed pools needs neither clang nor the dataset.
+    """
+    suffixes = tuple(f" - {note}" for note in LIB_NOTES.values())
+    out = []
+    for line in context.splitlines():
+        if line.startswith("- `") and line.endswith(suffixes):
+            line = line[:line.rindex(" - ")]
+        out.append(line)
+    return "\n".join(out)
