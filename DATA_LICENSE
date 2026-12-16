@@ -1,0 +1,27 @@
+Licence of the data files in this repository
+=============================================
+
+The following files contain material from TransCoder-test (facebookresearch/CodeGen,
+data/transcoder_evaluation_gfg, commit e3e8855c4abbd7d19c8fec36b49d7e7fe7479dbf, originally
+from GeeksforGeeks), which CodeGen releases under the Creative Commons Attribution-ShareAlike 2.0
+licence, or are derived from that material. They are distributed under the same licence,
+CC BY-SA 2.0: https://creativecommons.org/licenses/by-sa/2.0/
+
+- results/*/pools.jsonl.gz: each function's C++ source (f_gold), its ten dataset test inputs,
+  the static context extracted from the source, and generated inputs with the outputs of the
+  C++ program on them.
+- results/*/runs.jsonl: the Rust translations of those functions produced by a language model,
+  with their test results.
+- results/*/summary.json and results/*/summary.md: summaries of the above, naming the functions.
+- cache/llm/: the model requests (which quote the C++ source and test inputs) and responses
+  (Rust translations).
+- data/selection.csv: the screening result for every file of the dataset, by name.
+- tests/fixtures/*.cpp: programs written for the tests. Their f_gold functions are not from the
+  dataset, but each file follows the template of the dataset's evaluation programs (the `main`
+  that runs ten inputs), so they are listed here to be safe.
+
+Attribution: TransCoder-test, facebookresearch/CodeGen (Roziere et al., 2020), derived from
+GeeksforGeeks programs; CC BY-SA 2.0. Changes: functions selected, parsed and screened; inputs
+generated and run; translations produced by qwen2.5-coder:3b-instruct-q4_K_M and tested.
+
+The code of diffport is MIT-licensed (see LICENSE); this file covers only the data listed above.

@@ -1,0 +1,24 @@
+diffport
+Copyright (c) 2026 Vaibhav Arya
+
+The code of diffport (src/, tests/*.py, .github/, configuration files) is released under the
+MIT licence: see LICENSE.
+
+Third-party data
+----------------
+
+diffport is evaluated on TransCoder-test, the C++ evaluation programs in
+facebookresearch/CodeGen, data/transcoder_evaluation_gfg/cpp, commit
+e3e8855c4abbd7d19c8fec36b49d7e7fe7479dbf (https://github.com/facebookresearch/CodeGen).
+The CodeGen README states that "the validation and test parallel datasets from
+GeeksForGeeks, and the evaluation scripts under data/transcoder_evaluation_gfg are released
+under the Creative Commons Attribution-ShareAlike 2.0 license"
+(https://creativecommons.org/licenses/by-sa/2.0/); the rest of CodeGen is MIT-licensed.
+The programs themselves come from GeeksforGeeks (https://www.geeksforgeeks.org/).
+
+TransCoder-test was introduced in: Baptiste Roziere, Marie-Anne Lachaux, Lowik Chanussot and
+Guillaume Lample, "Unsupervised Translation of Programming Languages", NeurIPS 2020.
+
+`diffport fetch` downloads the dataset; it is not part of this repository. Some files here
+contain material from it or are derived from it. They are listed in DATA_LICENSE and are
+distributed under CC BY-SA 2.0, not under the MIT licence.

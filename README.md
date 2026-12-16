@@ -261,4 +261,12 @@ diffport study --model ollama:diffport-qwen2.5-coder-3b --extra '{"seed": 0}' --
 Other providers: `--model gemini:<model>`, `groq:<model>` or `openrouter:<model>`, with the key in
 `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY`.
 
-MIT licence.
+## Licence and attribution
+
+The code is MIT-licensed ([`LICENSE`](LICENSE)). The data is not: TransCoder-test comes from
+[facebookresearch/CodeGen](https://github.com/facebookresearch/CodeGen) (Rozière et al., 2020),
+built from GeeksforGeeks programs, and CodeGen releases `data/transcoder_evaluation_gfg` under
+[CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). The committed files that quote or
+derive from it (the input pools, the per-port results and summaries, the model requests and
+responses in `cache/llm/`, `data/selection.csv` and the test fixtures) are distributed under
+CC BY-SA 2.0; [`DATA_LICENSE`](DATA_LICENSE) lists them and [`NOTICE`](NOTICE) gives the attribution.
