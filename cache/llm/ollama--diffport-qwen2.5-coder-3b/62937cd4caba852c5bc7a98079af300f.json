@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int a [ ], int n, int k ) {\n  unordered_map < int, int > b;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    int x = a [ i ];\n    int d = min ( 1 + i, n - i );\n    if ( b . find ( x ) == b . end ( ) ) b [ x ] = d;\n    else b [ x ] = min ( d, b [ x ] );\n  }\n  int ans = INT_MAX;\n  for ( int i = 0;\n  i < n;\n  i ++ ) {\n    int x = a [ i ];\n    if ( x != k - x && b . find ( k - x ) != b . end ( ) ) ans = min ( max ( b [ x ], b [ k - x ] ), ans );\n  }\n  return ans;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(a: &mut [i32], n: i32, k: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `a`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `k`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `x`: `int` -> `i32`\n- `d`: `int` -> `i32`\n- `ans`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `min`: `const int &(const int &, const int &)`\n- `max`: `const int &(const int &, const int &)`\nMacro constants:\n- `INT_MAX` = 2147483647\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nuse std::collections::HashMap;\n\nfn f_gold(a: &mut [i32], n: i32, k: i32) -> i32 {\n    let mut b = HashMap::new();\n    \n    for i in 0..n {\n        let x = a[i as usize];\n        let d = if i == 0 || i == n - 1 { 1 } else { min(i + 1, n - i) };\n        \n        if !b.contains_key(&x) {\n            b.insert(x, d);\n        } else {\n            *b.get_mut(&x).unwrap() = min(d, *b.get(&x).unwrap());\n        }\n    }\n    \n    let mut ans = std::i32::MAX;\n    \n    for i in 0..n {\n        let x = a[i as usize];\n        \n        if x != k - x && b.contains_key(&(k - x)) {\n            ans = min(max(*b.get(&x).unwrap(), *b.get(&(k - x)).unwrap()), ans);\n        }\n    }\n    \n    ans\n}\n\nfn min(a: i32, b: i32) -> i32 {\n    if a < b { a } else { b }\n}\n\nfn max(a: i32, b: i32) -> i32 {\n    if a > b { a } else { b }\n}\n```",
+ "usage": {
+  "prompt_tokens": 538,
+  "completion_tokens": 299,
+  "total_tokens": 837
+ },
+ "latency_s": 86.63,
+ "time": "2026-12-16T08:05:13Z"
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n ) {\n  int arr [ n ] [ n ];\n  for ( int i = 0;\n  i < n;\n  i ++ ) for ( int j = 0;\n  j < n;\n  j ++ ) arr [ i ] [ j ] = abs ( i - j );\n  int sum = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) for ( int j = 0;\n  j < n;\n  j ++ ) sum += arr [ i ] [ j ];\n  return sum;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\n- `sum`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `abs`: `int (int)`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn abs(x: i32) -> i32 {\n    if x < 0 { -x } else { x }\n}\n\nfn f_gold(n: i32) -> i32 {\n    let mut arr = vec![vec![0; n as usize]; n as usize];\n    for i in 0..n {\n        for j in 0..n {\n            arr[i as usize][j as usize] = abs(i - j);\n        }\n    }\n\n    let mut sum = 0;\n    for i in 0..n {\n        for j in 0..n {\n            sum += arr[i as usize][j as usize];\n        }\n    }\n\n    sum\n}\n```",
+ "usage": {
+  "prompt_tokens": 335,
+  "completion_tokens": 150,
+  "total_tokens": 485
+ },
+ "latency_s": 50.44,
+ "time": "2026-12-16T08:11:20Z"
+}

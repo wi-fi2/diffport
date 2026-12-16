@@ -6,14 +6,28 @@
   "toolchain": {
    "cxx": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
    "clippy": "clippy 0.1.100 (20ddd01716 2026-11-25)",
-   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+   "diagnostic_width": 140
   },
   "model": "ollama:diffport-qwen2.5-coder-3b",
+  "model_server": {
+   "server": "ollama 0.5.7",
+   "model": "diffport-qwen2.5-coder-3b:latest",
+   "model_digest": "0e835c26f422c7518634e99bed002d306ad396075e759889747a14577bd0c6b5",
+   "weights_blob": "sha256-4a188102020e9c9530b687fd6400f775c45e90a0d7baafe65bd0a36963fbb7ba",
+   "parameters": {
+    "num_ctx": "8192"
+   },
+   "parameter_size": "3.1B",
+   "quantization": "Q4_K_M",
+   "family": "qwen2"
+  },
   "k_eval": 100,
   "k_feedback": 30,
   "seed": 0,
   "n_requested": 150,
-  "requests_sent": 1,
+  "distinct_requests": 546,
+  "requests_sent": 0,
   "extra": {
    "seed": 0
   },
@@ -23,31 +37,67 @@
  },
  "n_functions": 150,
  "errored_cases": [],
+ "verified_means": "built, and matched C++ on all inputs of the dataset, feedback and held-out pools",
  "arms": {
   "oneshot": {
-   "verified": 65,
-   "verified_rate": 0.43333333333333335,
+   "verified": 64,
+   "verified_rate": 0.4266666666666667,
    "verified_ci": [
-    0.3566759026329259,
-    0.513320130000696
+    0.350320903992234,
+    0.5066747319047501
    ],
-   "gate_pass": 97,
+   "gate_pass": 96,
    "dataset_all_pass": 65,
-   "dataset_pass_but_diverges": 1,
-   "dataset_pass_but_diverges_ci": [
+   "dataset_pass_but_diverges_on_held_out": 1,
+   "dataset_pass_but_diverges_on_held_out_ci": [
     0.0027209445719428432,
     0.08213284813120839
    ],
+   "held_out_pass_but_fails_dataset_tests": [
+    "PERFECT_REVERSIBLE_STRING"
+   ],
    "llm_calls": 150,
-   "repaired_turns": 0,
-   "clippy_warnings": 71,
-   "unsafe": 0,
-   "main_divergence_kind": {
-    "value": 25,
-    "panic": 7
+   "repair_turns": 0,
+   "unchanged_repair_turns": 0,
+   "warnings_in_built_ports": {
+    "ports": 96,
+    "clippy": 42,
+    "rustc": 17
    },
-   "verified_but_fails_dataset_tests": 1,
-   "unchanged_repair_turns": 0
+   "unsafe": 0,
+   "main_held_out_divergence_kind": {
+    "value": 25,
+    "panic": 6
+   }
+  },
+  "clang_facts": {
+   "verified": 74,
+   "verified_rate": 0.49333333333333335,
+   "verified_ci": [
+    0.41449676934126956,
+    0.5725028339220926
+   ],
+   "gate_pass": 97,
+   "dataset_all_pass": 75,
+   "dataset_pass_but_diverges_on_held_out": 1,
+   "dataset_pass_but_diverges_on_held_out_ci": [
+    0.0023575511129896726,
+    0.07173365628197906
+   ],
+   "held_out_pass_but_fails_dataset_tests": [],
+   "llm_calls": 150,
+   "repair_turns": 0,
+   "unchanged_repair_turns": 0,
+   "warnings_in_built_ports": {
+    "ports": 97,
+    "clippy": 39,
+    "rustc": 17
+   },
+   "unsafe": 0,
+   "main_held_out_divergence_kind": {
+    "panic": 3,
+    "value": 20
+   }
   },
   "context": {
    "verified": 76,
@@ -56,23 +106,27 @@
     0.42749716607790744,
     0.5855032306587304
    ],
-   "gate_pass": 101,
+   "gate_pass": 100,
    "dataset_all_pass": 77,
-   "dataset_pass_but_diverges": 1,
-   "dataset_pass_but_diverges_ci": [
+   "dataset_pass_but_diverges_on_held_out": 1,
+   "dataset_pass_but_diverges_on_held_out_ci": [
     0.0022962172717436932,
     0.06996198986765662
    ],
+   "held_out_pass_but_fails_dataset_tests": [],
    "llm_calls": 150,
-   "repaired_turns": 0,
-   "clippy_warnings": 69,
-   "unsafe": 0,
-   "main_divergence_kind": {
-    "panic": 4,
-    "value": 21
+   "repair_turns": 0,
+   "unchanged_repair_turns": 0,
+   "warnings_in_built_ports": {
+    "ports": 100,
+    "clippy": 40,
+    "rustc": 19
    },
-   "verified_but_fails_dataset_tests": 0,
-   "unchanged_repair_turns": 0
+   "unsafe": 0,
+   "main_held_out_divergence_kind": {
+    "panic": 3,
+    "value": 21
+   }
   },
   "compile_repair": {
    "verified": 89,
@@ -83,98 +137,362 @@
    ],
    "gate_pass": 122,
    "dataset_all_pass": 91,
-   "dataset_pass_but_diverges": 2,
-   "dataset_pass_but_diverges_ci": [
+   "dataset_pass_but_diverges_on_held_out": 2,
+   "dataset_pass_but_diverges_on_held_out_ci": [
     0.00604800602856078,
     0.07663164666541986
    ],
-   "llm_calls": 262,
-   "repaired_turns": 112,
-   "clippy_warnings": 81,
-   "unsafe": 0,
-   "main_divergence_kind": {
-    "panic": 4,
-    "value": 28,
-    "timeout": 1
+   "held_out_pass_but_fails_dataset_tests": [],
+   "llm_calls": 263,
+   "repair_turns": 113,
+   "unchanged_repair_turns": 53,
+   "warnings_in_built_ports": {
+    "ports": 122,
+    "clippy": 50,
+    "rustc": 25
    },
-   "verified_but_fails_dataset_tests": 0,
-   "unchanged_repair_turns": 53
+   "unsafe": 0,
+   "main_held_out_divergence_kind": {
+    "panic": 3,
+    "value": 29,
+    "timeout": 1
+   }
   },
   "difftest_repair": {
-   "verified": 91,
-   "verified_rate": 0.6066666666666667,
+   "verified": 90,
+   "verified_rate": 0.6,
    "verified_ci": [
-    0.5267662042092193,
-    0.6812401435769856
+    0.5200491578541916,
+    0.6749567931953754
    ],
    "gate_pass": 117,
-   "dataset_all_pass": 93,
-   "dataset_pass_but_diverges": 2,
-   "dataset_pass_but_diverges_ci": [
-    0.005917499755160559,
-    0.07505462697526918
+   "dataset_all_pass": 92,
+   "dataset_pass_but_diverges_on_held_out": 2,
+   "dataset_pass_but_diverges_on_held_out_ci": [
+    0.005982041175027729,
+    0.07583494046136413
    ],
-   "llm_calls": 342,
-   "repaired_turns": 192,
-   "clippy_warnings": 83,
+   "held_out_pass_but_fails_dataset_tests": [],
+   "llm_calls": 344,
+   "repair_turns": 194,
+   "unchanged_repair_turns": 95,
+   "warnings_in_built_ports": {
+    "ports": 117,
+    "clippy": 52,
+    "rustc": 25
+   },
    "unsafe": 0,
-   "main_divergence_kind": {
-    "value": 24,
+   "main_held_out_divergence_kind": {
+    "value": 25,
     "timeout": 1,
     "panic": 1
-   },
-   "verified_but_fails_dataset_tests": 0,
-   "unchanged_repair_turns": 94
+   }
   }
  },
  "comparisons": [
   {
    "from": "oneshot",
    "to": "context",
-   "diff": 0.07333333333333333,
+   "diff": 0.08000000000000002,
    "ci": [
-    0.013333333333333334,
-    0.13333333333333333
+    0.01592686198784414,
+    0.14250207096859885
    ],
-   "gained": 17,
+   "gained": 18,
    "lost": 6,
-   "mcnemar_p": 0.03468966484069824
+   "mcnemar_p": 0.022655844688415527,
+   "gained_cases": [
+    "AREA_OF_THE_CIRCLE_THAT_HAS_A_SQUARE_AND_A_CIRCLE_INSCRIBED_IN_IT",
+    "CALCULATE_AREA_TETRAHEDRON",
+    "DIVISIBILITY_9_USING_BITWISE_OPERATORS",
+    "DYNAMIC_PROGRAMMING_HIGH_EFFORT_VS_LOW_EFFORT_TASKS_PROBLEM",
+    "FIND_SUM_NON_REPEATING_DISTINCT_ELEMENTS_ARRAY",
+    "HEIGHT_COMPLETE_BINARY_TREE_HEAP_N_NODES",
+    "LONGEST_PALINDROME_SUBSEQUENCE_SPACE",
+    "LONGEST_SUBARRAY_COUNT_1S_ONE_COUNT_0S",
+    "MINIMUM_NUMBER_OF_SQUARES_WHOSE_SUM_EQUALS_TO_GIVEN_NUMBER_N_1",
+    "NTH_EVEN_LENGTH_PALINDROME",
+    "N_TH_NUMBER_WHOSE_SUM_OF_DIGITS_IS_TEN_1",
+    "PERFECT_REVERSIBLE_STRING",
+    "POSSIBLE_TO_MAKE_A_DIVISIBLE_BY_3_NUMBER_USING_ALL_DIGITS_IN_AN_ARRAY",
+    "PRINT_MAXIMUM_SHORTEST_DISTANCE",
+    "QUICK_WAY_CHECK_CHARACTERS_STRING",
+    "REPLACE_CHARACTER_C1_C2_C2_C1_STRING_S",
+    "SUM_FACTORS_NUMBER",
+    "SUM_MATRIX_ELEMENT_ABSOLUTE_DIFFERENCE_ROW_COLUMN_NUMBERS"
+   ],
+   "lost_cases": [
+    "COUNT_PAIRS_TWO_SORTED_ARRAYS_WHOSE_SUM_EQUAL_GIVEN_VALUE_X",
+    "DIVISIBILITY_BY_7",
+    "FIND_THE_MINIMUM_DISTANCE_BETWEEN_TWO_NUMBERS",
+    "MAXIMUM_SUM_IARRI_AMONG_ROTATIONS_GIVEN_ARRAY",
+    "PRODUCT_MAXIMUM_FIRST_ARRAY_MINIMUM_SECOND_1",
+    "PRODUCT_NODES_K_TH_LEVEL_TREE_REPRESENTED_STRING"
+   ],
+   "holm_p": 0.045311689376831055
   },
   {
    "from": "context",
    "to": "compile_repair",
    "diff": 0.08666666666666667,
    "ci": [
-    0.04666666666666667,
-    0.13333333333333333
+    0.03973030464303707,
+    0.13245891888610534
    ],
    "gained": 13,
    "lost": 0,
-   "mcnemar_p": 0.000244140625
+   "mcnemar_p": 0.000244140625,
+   "gained_cases": [
+    "CHECK_LARGE_NUMBER_DIVISIBLE_6_NOT",
+    "COUNT_DIGITS_FACTORIAL_SET_1",
+    "COUNT_DIGITS_FACTORIAL_SET_2",
+    "COUNT_PAIRS_TWO_SORTED_ARRAYS_WHOSE_SUM_EQUAL_GIVEN_VALUE_X",
+    "DIVISIBILITY_BY_7",
+    "FIND_SUM_EVEN_FACTORS_NUMBER",
+    "FIND_THE_MINIMUM_DISTANCE_BETWEEN_TWO_NUMBERS",
+    "HARDY_RAMANUJAN_THEOREM",
+    "MULTIPLY_LARGE_INTEGERS_UNDER_LARGE_MODULO",
+    "NEWMAN_CONWAY_SEQUENCE_1",
+    "SCHEDULE_JOBS_SERVER_GETS_EQUAL_LOAD",
+    "SUM_FACTORS_NUMBER_1",
+    "SUM_K_TH_GROUP_ODD_POSITIVE_NUMBERS"
+   ],
+   "lost_cases": [],
+   "holm_p": 0.000732421875
   },
   {
    "from": "compile_repair",
    "to": "difftest_repair",
-   "diff": 0.013333333333333334,
+   "diff": 0.006666666666666599,
    "ci": [
-    0.0,
-    0.03333333333333333
+    -0.012146028141684698,
+    0.02554375647560654
    ],
-   "gained": 2,
+   "gained": 1,
    "lost": 0,
-   "mcnemar_p": 0.5
-  },
+   "mcnemar_p": 1.0,
+   "gained_cases": [
+    "TAIL_RECURSION"
+   ],
+   "lost_cases": [],
+   "holm_p": 1.0
+  }
+ ],
+ "other_comparisons": [
   {
    "from": "oneshot",
    "to": "difftest_repair",
-   "diff": 0.17333333333333334,
+   "diff": 0.17333333333333328,
    "ci": [
-    0.10666666666666667,
-    0.24
+    0.10252203461173862,
+    0.24032416190876577
    ],
    "gained": 29,
    "lost": 3,
-   "mcnemar_p": 2.5560148060321808e-06
+   "mcnemar_p": 2.5560148060321808e-06,
+   "gained_cases": [
+    "AREA_OF_THE_CIRCLE_THAT_HAS_A_SQUARE_AND_A_CIRCLE_INSCRIBED_IN_IT",
+    "CALCULATE_AREA_TETRAHEDRON",
+    "CHECK_LARGE_NUMBER_DIVISIBLE_6_NOT",
+    "COUNT_DIGITS_FACTORIAL_SET_1",
+    "COUNT_DIGITS_FACTORIAL_SET_2",
+    "DIVISIBILITY_9_USING_BITWISE_OPERATORS",
+    "DYNAMIC_PROGRAMMING_HIGH_EFFORT_VS_LOW_EFFORT_TASKS_PROBLEM",
+    "FIND_SUM_EVEN_FACTORS_NUMBER",
+    "FIND_SUM_NON_REPEATING_DISTINCT_ELEMENTS_ARRAY",
+    "HARDY_RAMANUJAN_THEOREM",
+    "HEIGHT_COMPLETE_BINARY_TREE_HEAP_N_NODES",
+    "LONGEST_PALINDROME_SUBSEQUENCE_SPACE",
+    "LONGEST_SUBARRAY_COUNT_1S_ONE_COUNT_0S",
+    "MINIMUM_NUMBER_OF_SQUARES_WHOSE_SUM_EQUALS_TO_GIVEN_NUMBER_N_1",
+    "MULTIPLY_LARGE_INTEGERS_UNDER_LARGE_MODULO",
+    "NEWMAN_CONWAY_SEQUENCE_1",
+    "NTH_EVEN_LENGTH_PALINDROME",
+    "N_TH_NUMBER_WHOSE_SUM_OF_DIGITS_IS_TEN_1",
+    "PERFECT_REVERSIBLE_STRING",
+    "POSSIBLE_TO_MAKE_A_DIVISIBLE_BY_3_NUMBER_USING_ALL_DIGITS_IN_AN_ARRAY",
+    "PRINT_MAXIMUM_SHORTEST_DISTANCE",
+    "QUICK_WAY_CHECK_CHARACTERS_STRING",
+    "REPLACE_CHARACTER_C1_C2_C2_C1_STRING_S",
+    "SCHEDULE_JOBS_SERVER_GETS_EQUAL_LOAD",
+    "SUM_FACTORS_NUMBER",
+    "SUM_FACTORS_NUMBER_1",
+    "SUM_K_TH_GROUP_ODD_POSITIVE_NUMBERS",
+    "SUM_MATRIX_ELEMENT_ABSOLUTE_DIFFERENCE_ROW_COLUMN_NUMBERS",
+    "TAIL_RECURSION"
+   ],
+   "lost_cases": [
+    "MAXIMUM_SUM_IARRI_AMONG_ROTATIONS_GIVEN_ARRAY",
+    "PRODUCT_MAXIMUM_FIRST_ARRAY_MINIMUM_SECOND_1",
+    "PRODUCT_NODES_K_TH_LEVEL_TREE_REPRESENTED_STRING"
+   ]
+  },
+  {
+   "from": "oneshot",
+   "to": "clang_facts",
+   "diff": 0.06666666666666665,
+   "ci": [
+    0.002334267381853314,
+    0.1296948380239034
+   ],
+   "gained": 17,
+   "lost": 7,
+   "mcnemar_p": 0.06391465663909912,
+   "gained_cases": [
+    "AREA_OF_THE_CIRCLE_THAT_HAS_A_SQUARE_AND_A_CIRCLE_INSCRIBED_IN_IT",
+    "CALCULATE_AREA_TETRAHEDRON",
+    "DIVISIBILITY_9_USING_BITWISE_OPERATORS",
+    "DYNAMIC_PROGRAMMING_HIGH_EFFORT_VS_LOW_EFFORT_TASKS_PROBLEM",
+    "FIND_SUM_NON_REPEATING_DISTINCT_ELEMENTS_ARRAY",
+    "LONGEST_PALINDROME_SUBSEQUENCE_SPACE",
+    "LONGEST_SUBARRAY_COUNT_1S_ONE_COUNT_0S",
+    "MINIMUM_NUMBER_OF_SQUARES_WHOSE_SUM_EQUALS_TO_GIVEN_NUMBER_N_1",
+    "NTH_EVEN_LENGTH_PALINDROME",
+    "N_TH_NUMBER_WHOSE_SUM_OF_DIGITS_IS_TEN_1",
+    "PERFECT_REVERSIBLE_STRING",
+    "POSSIBLE_TO_MAKE_A_DIVISIBLE_BY_3_NUMBER_USING_ALL_DIGITS_IN_AN_ARRAY",
+    "PRINT_MAXIMUM_SHORTEST_DISTANCE",
+    "QUICK_WAY_CHECK_CHARACTERS_STRING",
+    "REPLACE_CHARACTER_C1_C2_C2_C1_STRING_S",
+    "SUM_FACTORS_NUMBER",
+    "SUM_MATRIX_ELEMENT_ABSOLUTE_DIFFERENCE_ROW_COLUMN_NUMBERS"
+   ],
+   "lost_cases": [
+    "COUNT_PAIRS_TWO_SORTED_ARRAYS_WHOSE_SUM_EQUAL_GIVEN_VALUE_X",
+    "DIVISIBILITY_BY_7",
+    "FIND_THE_MINIMUM_DISTANCE_BETWEEN_TWO_NUMBERS",
+    "MAXIMUM_SUM_IARRI_AMONG_ROTATIONS_GIVEN_ARRAY",
+    "PRODUCT_MAXIMUM_FIRST_ARRAY_MINIMUM_SECOND_1",
+    "PRODUCT_NODES_K_TH_LEVEL_TREE_REPRESENTED_STRING",
+    "PROGRAM_CALCULATE_VOLUME_OCTAHEDRON"
+   ]
+  },
+  {
+   "from": "clang_facts",
+   "to": "context",
+   "diff": 0.013333333333333364,
+   "ci": [
+    -0.008961420358705733,
+    0.035534329462634434
+   ],
+   "gained": 2,
+   "lost": 0,
+   "mcnemar_p": 0.5,
+   "gained_cases": [
+    "HEIGHT_COMPLETE_BINARY_TREE_HEAP_N_NODES",
+    "PROGRAM_CALCULATE_VOLUME_OCTAHEDRON"
+   ],
+   "lost_cases": []
+  }
+ ],
+ "repair": {
+  "compile_repair": {
+   "context_ports_not_building": 50,
+   "of_those_now_build": 22,
+   "of_those_verified": 13,
+   "context_ports_building_but_diverging_on_feedback": 23,
+   "of_those_verified_after": 0,
+   "of_those_still_diverging_on_feedback": 23,
+   "of_those_stopped_building": 0,
+   "of_those_turns": 0,
+   "of_those_unchanged_turns": 0,
+   "final_port_worse_than_context_port": 0,
+   "worse_cases": []
+  },
+  "difftest_repair": {
+   "context_ports_not_building": 50,
+   "of_those_now_build": 21,
+   "of_those_verified": 13,
+   "context_ports_building_but_diverging_on_feedback": 23,
+   "of_those_verified_after": 1,
+   "of_those_still_diverging_on_feedback": 18,
+   "of_those_stopped_building": 4,
+   "of_those_turns": 67,
+   "of_those_unchanged_turns": 34,
+   "final_port_worse_than_context_port": 7,
+   "worse_cases": [
+    "CAESAR_CIPHER",
+    "COUNT_INDEX_PAIRS_EQUAL_ELEMENTS_ARRAY_1",
+    "FIND_THE_ELEMENT_THAT_APPEARS_ONCE",
+    "INTEGER_POSITIVE_VALUE_POSITIVE_NEGATIVE_VALUE_ARRAY_1",
+    "MAXIMUM_SUM_BITONIC_SUBARRAY",
+    "MINIMUM_COST_MAKE_ARRAY_SIZE_1_REMOVING_LARGER_PAIRS",
+    "NUMBER_VISIBLE_BOXES_PUTTING_ONE_INSIDE_ANOTHER"
+   ]
+  }
+ },
+ "sensitivity": [
+  {
+   "verified_on": "held-out inputs only (100)",
+   "pools": [
+    "eval"
+   ],
+   "verified": {
+    "oneshot": 65,
+    "clang_facts": 74,
+    "context": 76,
+    "compile_repair": 89,
+    "difftest_repair": 90
+   },
+   "oneshot_to_difftest_repair": {
+    "diff": 0.16666666666666663,
+    "ci": [
+     0.09675812179744372,
+     0.2329546996473456
+    ],
+    "gained": 28,
+    "lost": 3,
+    "mcnemar_p": 4.649162292480469e-06
+   }
+  },
+  {
+   "verified_on": "dataset tests and held-out inputs (110)",
+   "pools": [
+    "dataset",
+    "eval"
+   ],
+   "verified": {
+    "oneshot": 64,
+    "clang_facts": 74,
+    "context": 76,
+    "compile_repair": 89,
+    "difftest_repair": 90
+   },
+   "oneshot_to_difftest_repair": {
+    "diff": 0.17333333333333328,
+    "ci": [
+     0.10252203461173862,
+     0.24032416190876577
+    ],
+    "gained": 29,
+    "lost": 3,
+    "mcnemar_p": 2.5560148060321808e-06
+   }
+  },
+  {
+   "verified_on": "all three pools (140, the study's definition)",
+   "pools": [
+    "dataset",
+    "feedback",
+    "eval"
+   ],
+   "verified": {
+    "oneshot": 64,
+    "clang_facts": 74,
+    "context": 76,
+    "compile_repair": 89,
+    "difftest_repair": 90
+   },
+   "oneshot_to_difftest_repair": {
+    "diff": 0.17333333333333328,
+    "ci": [
+     0.10252203461173862,
+     0.24032416190876577
+    ],
+    "gained": 29,
+    "lost": 3,
+    "mcnemar_p": 2.5560148060321808e-06
+   }
   }
  ]
 }

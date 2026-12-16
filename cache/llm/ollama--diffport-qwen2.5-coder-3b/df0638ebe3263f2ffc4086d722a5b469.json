@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( string str ) {\n  int n = str . length ( );\n  int dp [ n + 1 ] [ n + 1 ];\n  for ( int i = 0;\n  i <= n;\n  i ++ ) for ( int j = 0;\n  j <= n;\n  j ++ ) dp [ i ] [ j ] = 0;\n  for ( int i = 1;\n  i <= n;\n  i ++ ) {\n    for ( int j = 1;\n    j <= n;\n    j ++ ) {\n      if ( str [ i - 1 ] == str [ j - 1 ] && i != j ) dp [ i ] [ j ] = 1 + dp [ i - 1 ] [ j - 1 ];\n      else dp [ i ] [ j ] = max ( dp [ i ] [ j - 1 ], dp [ i - 1 ] [ j ] );\n    }\n  }\n  return dp [ n ] [ n ];\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(str: String) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `str`: `string` -> `String`\n- `n`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `str . length ( )`: size_t (unsigned long) -> int\n- `str [ i - 1 ]`: char -> int\n- `i - 1`: int -> size_t (unsigned long)\n- `str [ j - 1 ]`: char -> int\n- `j - 1`: int -> size_t (unsigned long)\nLibrary calls, with the overload clang resolved:\n- `max`: `const int &(const int &, const int &)`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(str: String) -> i32 {\n    let n = str.len() as i32;\n    let mut dp = vec![vec![0; (n + 1) as usize]; (n + 1) as usize];\n\n    for i in 1..=n {\n        for j in 1..=n {\n            if str.as_bytes()[i as usize - 1] == str.as_bytes()[j as usize - 1] && i != j {\n                dp[i as usize][j as usize] = 1 + dp[(i - 1) as usize][(j - 1) as usize];\n            } else {\n                dp[i as usize][j as usize] = std::cmp::max(dp[i as usize][(j - 1) as usize], dp[(i - 1) as usize][j as usize]);\n            }\n        }\n    }\n\n    dp[n as usize][n as usize]\n}\n```",
+ "usage": {
+  "prompt_tokens": 515,
+  "completion_tokens": 204,
+  "total_tokens": 719
+ },
+ "latency_s": 68.29,
+ "time": "2026-12-16T08:02:00Z"
+}

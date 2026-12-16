@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nbool f_gold ( string s ) {\n  for ( int i = 0;\n  i < s . length ( );\n  i ++ ) if ( isdigit ( s [ i ] ) == false ) return false;\n  return true;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(s: String) -> bool\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `s`: `string` -> `String`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `i`: int -> size_t (unsigned long)\n- `s [ i ]`: char -> int\n- `false`: bool -> int\nLibrary calls, with the overload clang resolved:\n- `isdigit`: `int (int)`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn is_digit(c: u8) -> bool {\n    c >= b'0' && c <= b'9'\n}\n\nfn f_gold(s: String) -> bool {\n    for i in 0..s.len() {\n        if !is_digit(s.as_bytes()[i]) {\n            return false;\n        }\n    }\n    true\n}\n```",
+ "usage": {
+  "prompt_tokens": 278,
+  "completion_tokens": 76,
+  "total_tokens": 354
+ },
+ "latency_s": 50.49,
+ "time": "2026-12-16T08:08:58Z"
+}

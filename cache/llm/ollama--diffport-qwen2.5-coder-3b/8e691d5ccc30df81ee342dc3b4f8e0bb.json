@@ -1,0 +1,43 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  sort ( arr, arr + n );\n  int diff = INT_MAX;\n  for ( int i = 0;\n  i < n - 1;\n  i ++ ) if ( arr [ i + 1 ] - arr [ i ] < diff ) diff = arr [ i + 1 ] - arr [ i ];\n  return diff;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `diff`: `int` -> `i32`\n- `i`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `sort`: `void (int *, int *)` - sorts the range ascending in place (unstable)\nMacro constants:\n- `INT_MAX` = 2147483647\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    arr.sort_unstable();\n    let mut diff = std::i32::MAX;\n    for i in 0..(n - 1) {\n        if arr[i + 1] - arr[i] < diff {\n            diff = arr[i + 1] - arr[i];\n        }\n    }\n    diff\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code does not compile (rustc with `-D clippy::correctness`). Errors:\n\n```\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:5:16\n  |\n5 |         if arr[i + 1] - arr[i] < diff {\n  |                ^^^^^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:5:29\n  |\n5 |         if arr[i + 1] - arr[i] < diff {\n  |                             ^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:6:24\n  |\n6 |             diff = arr[i + 1] - arr[i];\n  |                        ^^^^^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n\nerror[E0277]: the type `[i32]` cannot be indexed by `i32`\n --> main.rs:6:37\n  |\n6 |             diff = arr[i + 1] - arr[i];\n  |                                     ^ slice indices are of type `usize` or ranges of `usize`\n  |\n  = help: the trait `std::slice::SliceIndex<[i32]>` is not implemented for `i32`\nhelp: `usize` implements trait `std::slice::SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `std::slice::SliceIndex<std::bstr::ByteStr>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `std::slice::SliceIndex<[T]>`\n  = note: required for `[i32]` to implement `std::ops::Index<i32>`\n\n\n```\n\nFix it and reply with the complete corrected code in one ```rust block."
+  },
+  {
+   "role": "assistant",
+   "content": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    arr.sort_unstable();\n    let mut diff = std::i32::MAX;\n    for i in 0..(n - 1) as usize {\n        if arr[i + 1] - arr[i] < diff {\n            diff = arr[i + 1] - arr[i];\n        }\n    }\n    diff\n}\n```"
+  },
+  {
+   "role": "user",
+   "content": "Your Rust code compiles, but on these inputs it behaves differently from the C++ function:\n\n- Input: arr = [1], n = 0\n  C++ returns 2147483647, leaves `arr` = [1]\n  Your Rust panics: panicked at main.rs:5:12: index out of bounds: the len is 1 but the index is 1\n- Input: arr = [13], n = 0\n  C++ returns 2147483647, leaves `arr` = [13]\n  Your Rust panics: panicked at main.rs:5:12: index out of bounds: the len is 1 but the index is 1\n- Input: arr = [66], n = 0\n  C++ returns 2147483647, leaves `arr` = [66]\n  Your Rust panics: panicked at main.rs:5:12: index out of bounds: the len is 1 but the index is 1\n(12 more failing inputs not shown.)\n\nFix the translation so it matches the C++ behaviour on every input, and reply with the complete corrected code in one ```rust block."
+  }
+ ],
+ "response": "To match the C++ behavior, we need to handle the case where `n` is zero by returning a default value or leaving the array unchanged. In this case, since the function is supposed to return the maximum difference between consecutive elements, and there are no elements to compare when `n` is zero, we can return a large negative number as a placeholder for the maximum difference.\n\nHere's the corrected Rust code:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    if n == 0 {\n        -1 // or any other default value that makes sense in your context\n    } else {\n        arr.sort_unstable();\n        let mut diff = std::i32::MAX;\n        for i in 0..(n - 1) as usize {\n            if arr[i + 1] - arr[i] < diff {\n                diff = arr[i + 1] - arr[i];\n            }\n        }\n        diff\n    }\n}\n```\n\nThis code checks if `n` is zero and returns `-1` as a placeholder for the maximum difference. If `n` is greater than zero, it proceeds with sorting the array and finding the maximum difference between consecutive elements.",
+ "usage": {
+  "prompt_tokens": 2027,
+  "completion_tokens": 259,
+  "total_tokens": 2286
+ },
+ "latency_s": 49.13,
+ "time": "2026-12-16T08:14:35Z"
+}

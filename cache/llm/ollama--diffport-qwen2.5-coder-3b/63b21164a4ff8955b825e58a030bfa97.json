@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int n, int x, int y ) {\n  vector < bool > arr ( n + 1, false );\n  if ( x <= n ) arr [ x ] = true;\n  if ( y <= n ) arr [ y ] = true;\n  int result = 0;\n  for ( int i = min ( x, y );\n  i <= n;\n  i ++ ) {\n    if ( arr [ i ] ) {\n      if ( i + x <= n ) arr [ i + x ] = true;\n      if ( i + y <= n ) arr [ i + y ] = true;\n      result ++;\n    }\n  }\n  return result;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(n: i32, x: i32, y: i32) -> i32\n```\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `n`: `int` -> `i32`\n- `x`: `int` -> `i32`\n- `y`: `int` -> `i32`\n- `arr`: `vector<bool>` -> `Vec<bool>`\n- `result`: `int` -> `i32`\n- `i`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `n + 1`: int -> size_t (unsigned long)\n- `x`: int -> size_t (unsigned long)\n- `y`: int -> size_t (unsigned long)\n- `i`: int -> size_t (unsigned long)\n- `i + x`: int -> size_t (unsigned long)\n- `i + y`: int -> size_t (unsigned long)\nLibrary calls, with the overload clang resolved:\n- `min`: `const int &(const int &, const int &)`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(n: i32, x: i32, y: i32) -> i32 {\n    let mut arr = vec![false; (n + 1) as usize];\n    if x <= n { arr[x as usize] = true; }\n    if y <= n { arr[y as usize] = true; }\n\n    let mut result = 0;\n    for i in std::cmp::min(x, y)..=n {\n        if arr[i as usize] {\n            if (i + x) <= n { arr[(i + x) as usize] = true; }\n            if (i + y) <= n { arr[(i + y) as usize] = true; }\n            result += 1;\n        }\n    }\n\n    result\n}\n```",
+ "usage": {
+  "prompt_tokens": 493,
+  "completion_tokens": 171,
+  "total_tokens": 664
+ },
+ "latency_s": 67.42,
+ "time": "2026-12-16T08:10:28Z"
+}

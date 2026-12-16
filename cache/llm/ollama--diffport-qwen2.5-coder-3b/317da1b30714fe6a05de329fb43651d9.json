@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int cum_sum = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) cum_sum += arr [ i ];\n  int curr_val = 0;\n  for ( int i = 0;\n  i < n;\n  i ++ ) curr_val += i * arr [ i ];\n  int res = curr_val;\n  for ( int i = 1;\n  i < n;\n  i ++ ) {\n    int next_val = curr_val - ( cum_sum - arr [ i - 1 ] ) + arr [ i - 1 ] * ( n - 1 );\n    curr_val = next_val;\n    res = max ( res, next_val );\n  }\n  return res;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `cum_sum`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `curr_val`: `int` -> `i32`\n- `res`: `int` -> `i32`\n- `next_val`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `max`: `const int &(const int &, const int &)`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut cum_sum = 0;\n    for &x in arr.iter() {\n        cum_sum += x;\n    }\n\n    let mut curr_val = 0;\n    for (i, &x) in arr.iter().enumerate() {\n        curr_val += i as i32 * x;\n    }\n    let mut res = curr_val;\n\n    for i in 1..n {\n        let next_val = curr_val - (cum_sum - arr[i as usize - 1]) + arr[i as usize - 1] * (n - 1);\n        curr_val = next_val;\n        res = std::cmp::max(res, next_val);\n    }\n\n    res\n}\n```",
+ "usage": {
+  "prompt_tokens": 472,
+  "completion_tokens": 171,
+  "total_tokens": 643
+ },
+ "latency_s": 38.22,
+ "time": "2026-12-16T08:12:14Z"
+}

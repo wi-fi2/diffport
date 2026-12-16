@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( char s [ ] ) {\n  int n = strlen ( s );\n  int count = 0;\n  for ( int i = 0;\n  i < n;\n  ++ i ) if ( s [ i ] == '4' || s [ i ] == '8' || s [ i ] == '0' ) count ++;\n  for ( int i = 0;\n  i < n - 1;\n  ++ i ) {\n    int h = ( s [ i ] - '0' ) * 10 + ( s [ i + 1 ] - '0' );\n    if ( h % 4 == 0 ) count = count + i + 1;\n  }\n  return count;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(s: &mut [u8]) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `s`: `char *` -> `&mut [u8]`\n- `n`: `int` -> `i32`\n- `count`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `h`: `int` -> `i32`\nImplicit conversions C++ performs here (Rust needs an explicit `as`):\n- `strlen ( s )`: size_t -> int\n- `s [ i ]`: char -> int\n- `s [ i + 1 ]`: char -> int\nLibrary calls, with the overload clang resolved:\n- `strlen`: `size_t (const char *)`\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(s: &mut [u8]) -> i32 {\n    let n = s.len() as i32;\n    let mut count = 0;\n\n    // Count '4', '8', and '0'\n    for i in 0..n {\n        if s[i] == b'4' || s[i] == b'8' || s[i] == b'0' {\n            count += 1;\n        }\n    }\n\n    // Check for numbers divisible by 4\n    for i in 0..(n - 1) {\n        let h = (s[i] as u32 - b'0') * 10 + (s[i + 1] as u32 - b'0');\n        if h % 4 == 0 {\n            count += i + 1;\n        }\n    }\n\n    count\n}\n```",
+ "usage": {
+  "prompt_tokens": 475,
+  "completion_tokens": 190,
+  "total_tokens": 665
+ },
+ "latency_s": 66.39,
+ "time": "2026-12-16T08:00:13Z"
+}

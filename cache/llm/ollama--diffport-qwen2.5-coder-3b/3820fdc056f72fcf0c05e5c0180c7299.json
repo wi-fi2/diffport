@@ -1,0 +1,27 @@
+{
+ "provider": "ollama",
+ "model": "diffport-qwen2.5-coder-3b",
+ "temperature": 0.0,
+ "max_tokens": 1024,
+ "extra": {
+  "seed": 0
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate C++ functions into safe Rust with exactly the same observable behaviour. Use only the Rust standard library. Reply with one ```rust code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "Translate this C++ function to Rust.\n\n```cpp\nint f_gold ( int arr [ ], int n ) {\n  int min_xor = INT_MAX;\n  for ( int i = 0;\n  i < n;\n  i ++ ) for ( int j = i + 1;\n  j < n;\n  j ++ ) min_xor = min ( min_xor, arr [ i ] ^ arr [ j ] );\n  return min_xor;\n}\n```\n\nUse exactly this signature:\n\n```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32\n```\n\nSlice, `&mut Vec` and `&mut String` arguments are the caller's data: the caller sees every write, as it does in C++.\n\nStatic facts about the C++ source, extracted from clang's typed AST:\n\nVariable types (C++ -> Rust, LP64: int 32-bit, long and long long 64-bit):\n- `arr`: `int *` -> `&mut [i32]`\n- `n`: `int` -> `i32`\n- `min_xor`: `int` -> `i32`\n- `i`: `int` -> `i32`\n- `j`: `int` -> `i32`\nLibrary calls, with the overload clang resolved:\n- `min`: `const int &(const int &, const int &)`\nMacro constants:\n- `INT_MAX` = 2147483647\n\nWrite helper functions if you need them. Do not write `main` or tests."
+  }
+ ],
+ "response": "```rust\nfn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let mut min_xor = std::i32::MAX;\n    for i in 0..n as usize {\n        for j in (i + 1)..n as usize {\n            min_xor = std::cmp::min(min_xor, arr[i] ^ arr[j]);\n        }\n    }\n    min_xor\n}\n```",
+ "usage": {
+  "prompt_tokens": 381,
+  "completion_tokens": 95,
+  "total_tokens": 476
+ },
+ "latency_s": 49.37,
+ "time": "2026-12-16T07:59:18Z"
+}
