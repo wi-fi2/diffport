@@ -116,16 +116,23 @@ def _pairs(args):
 def _versions() -> dict:
     import subprocess
 
-    from .toolchain import cxx, find_clippy
-    run = lambda *a: subprocess.run(a, capture_output=True, text=True).stdout.strip().splitlines()[0]
+    from .toolchain import DIAGNOSTIC_WIDTH, cxx, find_clippy, work_dir
+    run = lambda *a: subprocess.run(a, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                                    cwd=work_dir()).stdout.strip().splitlines()[0]
     return {"cxx": run(cxx(), "--version"), "clippy": run(find_clippy(), "--version"),
-            "rustc": run(find_clippy(), "--rustc", "--version")}
+            "rustc": run(find_clippy(), "--rustc", "--version"), "diagnostic_width": DIAGNOSTIC_WIDTH}
 
 
 def cmd_study(args) -> int:
     from .report import load, markdown, summarize
     from .study import run_study
-
+    from .toolchain import ToolchainError, require_rust_version
+    if not args.any_rustc:
+        try:
+            require_rust_version()
+        except ToolchainError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
     llm = _parse_model(args.model, args.offline, args)
     out = Path(args.out or f"results/{llm.slug}/runs.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -225,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--limit", type=int, default=0, help="take only the first N after sampling")
     s.add_argument("--cases", default="", help="comma-separated function names instead of a sample")
     s.add_argument("--offline", action="store_true", help="replay cached responses only; fail on a miss")
+    s.add_argument("--any-rustc", action="store_true", help="skip the check for the pinned rustc (expect cache misses)")
     s.add_argument("--workers", type=int, default=3, help="functions translated at once")
     s.add_argument("--prep-workers", type=int, default=2, help="oracles built at once")
     s.add_argument("--max-turns", type=int, default=3)

@@ -148,3 +148,53 @@ def test_run_study_writes_every_arm_and_stops_on_quota(tmp_path):
 
     info = run_study(iter([(case, orc)]), Exhausted(), tmp_path / "q.jsonl", log=lambda *a, **k: None)
     assert info["stopped"] and info["completed"] == 0
+
+
+def test_a_toolchain_failure_is_an_error_not_a_verdict(monkeypatch, tmp_path):
+    import diffport.toolchain as tc
+    from diffport.check import gate
+    case, _ = _setup("SUM_SQUARES")
+    code = "fn f_gold(arr: &mut [i32], n: i32) -> i32 { n + 1 }\n"
+    broken = tmp_path / "clippy-driver"
+    broken.write_text("#!/bin/sh\necho 'error: toolchain is not installed' >&2\nexit 1\n")
+    broken.chmod(0o755)
+    monkeypatch.setattr(tc, "find_clippy", lambda: str(broken))
+    with pytest.raises(tc.ToolchainError):
+        gate(case, code)
+    monkeypatch.undo()
+    binary, rep = gate(case, code)  # nothing was cached by the failed run
+    assert binary and rep["built"]
+
+
+def test_diagnostics_do_not_depend_on_the_terminal(monkeypatch):
+    """rustc wraps errors to the terminal it finds; a fixed width keeps repair prompts identical."""
+    import fcntl
+    import os
+    import pty
+    import struct
+    import termios
+
+    from diffport.check import gate
+    case, _ = _setup("SUM_SQUARES")
+    code = "fn f_gold(arr: &mut [i32], n: i32) -> i32 { let " + "x" * 120 + ": i32 = undefined_name; n }\n"
+    _, rep = gate(case, code)
+    master, slave = pty.openpty()  # a 40-column terminal as stdin, as in an interactive shell
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 40, 0, 0))
+    saved = os.dup(0)
+    try:
+        os.dup2(slave, 0)
+        monkeypatch.setenv("DIFFPORT_WORK", os.environ["DIFFPORT_WORK"] + "-tty")
+        _, rep_tty = gate(case, code)
+    finally:
+        os.dup2(saved, 0)
+        os.close(saved), os.close(master), os.close(slave)
+    assert rep_tty["errors"] == rep["errors"]
+
+
+def test_rust_version_check_names_the_pinned_version(monkeypatch):
+    import diffport.toolchain as tc
+    monkeypatch.setattr(tc, "rust_version", lambda: "rustc 1.99.0 (abc 2026-01-01)")
+    with pytest.raises(tc.ToolchainError, match=r"1\.100\.1"):
+        tc.require_rust_version()
+    monkeypatch.setattr(tc, "rust_version", lambda: "rustc 1.100.1 (20ddd0171 2026-11-25)")
+    assert tc.require_rust_version().startswith("rustc 1.100.1")

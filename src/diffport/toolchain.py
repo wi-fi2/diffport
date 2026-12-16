@@ -69,7 +69,7 @@ def ast_dump(source: str, name: str = "f_gold") -> tuple[dict, str]:
         proc = subprocess.run(
             [cxx(), "-std=c++17", "-I", str(shim_dir()), "-fsyntax-only", "-Xclang", "-ast-dump=json",
              "-Xclang", f"-ast-dump-filter={name}", str(src)],
-            capture_output=True, text=True, timeout=120)
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
     if proc.returncode != 0:
         errors = [ln.split("error:", 1)[1].strip() for ln in proc.stderr.splitlines() if "error:" in ln]
         raise RuntimeError(f"clang rejects the source: {errors[0] if errors else proc.stderr[:300]}")
@@ -104,13 +104,49 @@ def build_cpp(source: str, out: Path, opt: str) -> tuple[bool, str]:
     proc = subprocess.run(
         [cxx(), "-std=c++17", opt, "-g0", "-I", str(shim_dir()), "-fsanitize=address,undefined",
          "-fno-sanitize-recover=all", "-ffp-contract=off", "-fno-omit-frame-pointer", "-w", "-pthread", str(src), "-o", str(out)],
-        capture_output=True, text=True, timeout=300)
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)
     return proc.returncode == 0, proc.stderr
 
 
+RUST_VERSION = "1.100.1"  # also pinned in rust-toolchain.toml
+# rustc wraps the rendered text of a diagnostic to the width of the terminal it finds on stdin, stdout
+# or stderr, and to 140 columns when there is none. That text becomes the repair prompt, so the width
+# is fixed here and stdin is closed: the same port gives the same prompt in a terminal, in a pipe and in CI.
+DIAGNOSTIC_WIDTH = 140
 RUST_FLAGS = ["--edition", "2021", "-C", "overflow-checks=on", "-C", "opt-level=1", "-C", "codegen-units=1",
-              "-C", "debuginfo=0", "--error-format=json", "-W", "clippy::all", "-D", "clippy::correctness",
-              "-A", "dead_code", "-A", "unused"]
+              "-C", "debuginfo=0", "--error-format=json", f"--diagnostic-width={DIAGNOSTIC_WIDTH}",
+              "-W", "clippy::all", "-D", "clippy::correctness", "-A", "dead_code", "-A", "unused"]
+
+
+class ToolchainError(RuntimeError):
+    """The Rust toolchain is missing, the wrong version, or failed to run (as opposed to rejecting a port)."""
+
+
+def rust_version() -> str:
+    """`rustc x.y.z (...)` as clippy-driver reports it, run where the ports are built."""
+    try:
+        proc = subprocess.run([find_clippy(), "--rustc", "--version"], capture_output=True, text=True,
+                              stdin=subprocess.DEVNULL, timeout=60, cwd=work_dir())
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise ToolchainError(f"clippy-driver did not run: {e}") from e
+    if proc.returncode != 0 or not proc.stdout.startswith("rustc "):
+        raise ToolchainError(f"clippy-driver did not run: {(proc.stderr or proc.stdout).strip()[:300]}")
+    return proc.stdout.strip()
+
+
+def require_rust_version(expected: str = RUST_VERSION) -> str:
+    """Fail early with a clear message unless the pinned rustc is the one in use.
+
+    Different rustc versions word and wrap their errors differently, so repair prompts, and with
+    them the cache keys of the recorded model responses, would change.
+    """
+    found = rust_version()
+    if found.split()[1] != expected:
+        raise ToolchainError(
+            f"diffport needs rustc {expected} with Clippy, found `{found}`. Install it with "
+            f"`rustup toolchain install {expected} --profile minimal -c clippy` (rust-toolchain.toml selects it "
+            "inside this repository), or pass --any-rustc to run anyway and accept cache misses.")
+    return found
 
 
 def build_rust(source: str, out: Path) -> tuple[bool, list[dict]]:
@@ -121,8 +157,11 @@ def build_rust(source: str, out: Path) -> tuple[bool, list[dict]]:
     identical across machines, and the response cache replays.
     """
     (out.parent / "main.rs").write_text(source)
-    proc = subprocess.run([find_clippy(), *RUST_FLAGS, "main.rs", "-o", out.name],
-                          capture_output=True, text=True, timeout=300, cwd=out.parent)
+    try:
+        proc = subprocess.run([find_clippy(), *RUST_FLAGS, "main.rs", "-o", out.name], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=300, cwd=out.parent)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise ToolchainError(f"clippy-driver did not run: {e}") from e
     diags = []
     for line in proc.stderr.splitlines():
         if line.startswith("{"):
@@ -132,4 +171,10 @@ def build_rust(source: str, out: Path) -> tuple[bool, list[dict]]:
                 continue
             if d.get("$message_type", "diagnostic") == "diagnostic" and d.get("level") in ("error", "warning"):
                 diags.append(d)
-    return proc.returncode == 0 and out.exists(), diags
+    built = proc.returncode == 0 and out.exists()
+    if not built and not any(d["level"] == "error" for d in diags):
+        # A failure with no error diagnostic is the toolchain's, not the port's (a missing component,
+        # a crash, a signal): it must not be recorded as a verdict on the port.
+        raise ToolchainError(f"clippy-driver failed without a diagnostic (exit {proc.returncode}): "
+                             f"{proc.stderr.strip()[-500:]}")
+    return built, diags

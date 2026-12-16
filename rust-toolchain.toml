@@ -1,0 +1,6 @@
+# The study's toolchain. rustc's error text goes into repair prompts, and the cached model responses
+# are keyed by those prompts, so a replay needs this exact version (diffport checks it at startup).
+[toolchain]
+channel = "1.100.1"
+components = ["clippy"]
+profile = "minimal"
