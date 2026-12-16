@@ -116,5 +116,5 @@ def run_study(pairs, llm: LLM, out: Path, workers: int = 3, max_turns: int = 3, 
         for name in order:
             for r in results.get(name, []):
                 fh.write(json.dumps(r) + "\n")
-    return {"completed": sum(1 for n in order if n in results and "error" not in results[n][0]),
+    return {"completed": sum(1 for n in order if n in results and not any("error" in r for r in results[n])),
             "planned": len(order), "stopped": state["stopped"]}

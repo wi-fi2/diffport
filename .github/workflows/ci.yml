@@ -42,4 +42,4 @@ jobs:
           RUN=results/ollama--diffport-qwen2.5-coder-3b
           diffport study --offline --model ollama:diffport-qwen2.5-coder-3b --extra '{"seed": 0}' --max-tokens 1024 \
             --pools $RUN/pools.jsonl.gz --limit 20 --out /tmp/replay/runs.jsonl
-          diffport compare /tmp/replay/runs.jsonl $RUN/runs.jsonl
+          diffport compare /tmp/replay/runs.jsonl $RUN/runs.jsonl --limit 20

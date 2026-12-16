@@ -212,3 +212,23 @@ def test_summarize_pairs_arms_and_counts_hidden_divergence():
     assert s["arms"]["oneshot"]["dataset_pass_but_diverges"] == 1  # a passes the 10 tests yet diverges
     cmp = s["comparisons"][0]
     assert (cmp["from"], cmp["to"], cmp["gained"], cmp["lost"]) == ("oneshot", "difftest_repair", 1, 0)
+
+
+def test_compare_requires_exactly_the_committed_rows():
+    from diffport.cli import compare_runs
+    row = lambda c, a, **k: {"case": c, "arm": a, "gate": True, "verified": True, "dataset_pass": 10, "feedback_pass": 30,
+                             "eval_pass": 100, "turns": 0, "llm_calls": 1, "code_sha": "x", **k}
+    ref = [row(c, a) for c in ("p", "q") for a in ("oneshot", "context")]
+    assert compare_runs(ref, ref) == ([], 4)
+    assert compare_runs(ref[:2], ref, limit=1) == ([], 2)  # a replay of the first committed case
+    missing, _ = compare_runs(ref[:3], ref)
+    assert missing == ["q context: missing from the replay"]
+    dup, _ = compare_runs(ref + [ref[0]], ref)
+    assert dup == ["p oneshot: duplicate row in the replay"]
+    extra, _ = compare_runs(ref + [row("r", "oneshot")], ref)
+    assert extra == ["r oneshot: not in the committed run"]
+    err, _ = compare_runs(ref[:3] + [{"case": "q", "arm": "context", "error": "CacheMiss: x"}], ref)
+    assert err == ["q context: error in the replay: CacheMiss: x"]
+    diff, _ = compare_runs(ref[:3] + [row("q", "context", code_sha="y")], ref)
+    assert diff == ["q context code_sha: committed 'x', replayed 'y'"]
+    assert compare_runs([], [])[0] == ["nothing to compare"]

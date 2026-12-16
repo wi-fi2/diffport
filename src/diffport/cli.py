@@ -162,6 +162,9 @@ def cmd_study(args) -> int:
     (out.parent / "summary.md").write_text(markdown(summary, args.k_eval))
     print(markdown(summary, args.k_eval))
     print(json.dumps(info))
+    if info["completed"] < info["planned"] or info["stopped"]:
+        print(f"error: {info['planned'] - info['completed']} of {info['planned']} functions did not complete", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -172,21 +175,56 @@ def cmd_report(args) -> int:
     return 0
 
 
-def cmd_compare(args) -> int:
-    """Check that a replayed run reproduces the committed verdicts for the cases it covers."""
-    from .report import load
-    key = lambda r: (r["case"], r["arm"])
-    ref = {key(r): r for r in load(Path(args.reference))}
-    diffs, n = [], 0
-    for r in load(Path(args.replayed)):
-        if key(r) not in ref:
+COMPARED = ("gate", "verified", "dataset_pass", "feedback_pass", "eval_pass", "turns", "llm_calls", "code_sha")
+
+
+def compare_runs(replayed: list[dict], reference: list[dict], limit: int = 0) -> tuple[list[str], int]:
+    """Every difference between a replay and the committed run, as messages (none when identical),
+    and the number of (case, arm) rows expected.
+
+    The replay must hold exactly the (case, arm) rows of the committed run (of its first `limit`
+    cases, in committed order, when `limit` is set): a missing, duplicate or unexpected row, or a
+    row that records an error, is a failure, as is any difference in the compared fields.
+    """
+    key = lambda r: (r.get("case"), r.get("arm"))
+    problems = []
+    cases = list(dict.fromkeys(r["case"] for r in reference))
+    if limit:
+        cases = cases[:limit]
+    wanted = set(cases)
+    ref: dict = {}
+    for r in reference:
+        if r["case"] in wanted:
+            if key(r) in ref:
+                problems.append(f"{r['case']} {r['arm']}: duplicate row in the committed run")
+            ref[key(r)] = r
+    seen: dict = {}
+    for r in replayed:
+        k = key(r)
+        if k in seen:
+            problems.append(f"{k[0]} {k[1]}: duplicate row in the replay")
             continue
-        n += 1
-        for f in ("gate", "verified", "dataset_pass", "eval_pass", "code_sha"):
-            if r.get(f) != ref[key(r)].get(f):
-                diffs.append(f"{r['case']} {r['arm']} {f}: committed {ref[key(r)].get(f)!r}, replayed {r.get(f)!r}")
-    print("\n".join(diffs) or f"{n} (case, arm) results reproduced exactly")
-    return 1 if diffs or n == 0 else 0
+        seen[k] = r
+        if "error" in r:
+            problems.append(f"{k[0]} {k[1]}: error in the replay: {r['error']}")
+        elif k not in ref:
+            problems.append(f"{k[0]} {k[1]}: not in the committed run")
+        else:
+            for f in COMPARED:
+                if r.get(f) != ref[k].get(f):
+                    problems.append(f"{k[0]} {k[1]} {f}: committed {ref[k].get(f)!r}, replayed {r.get(f)!r}")
+    problems += [f"{k[0]} {k[1]}: missing from the replay" for k in ref if k not in seen]
+    if not ref:
+        problems.append("nothing to compare")
+    return problems, len(ref)
+
+
+def cmd_compare(args) -> int:
+    """Check that a replayed run reproduces the committed one exactly."""
+    from .report import load
+    problems, n = compare_runs(load(Path(args.replayed)), load(Path(args.reference)), args.limit)
+    print("\n".join(problems) if problems else f"all {n} (case, arm) results reproduced exactly")
+    return 1 if problems else 0
 
 
 def cmd_verify(args) -> int:
@@ -251,6 +289,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("compare", help="check a replayed runs.jsonl against the committed one")
     s.add_argument("replayed")
     s.add_argument("reference")
+    s.add_argument("--limit", type=int, default=0, help="the replay covers only the first N committed cases")
 
     s = sub.add_parser("verify", help="differential-test a Rust port of one TransCoder C++ file")
     pools(s)
