@@ -1,6 +1,5 @@
 """Pure-Python parts: types, dataset parsing, input generation, prompts, statistics, reporting."""
 
-import math
 import random
 
 import pytest
@@ -10,7 +9,7 @@ from diffport.dataset import Case, _call_args, parse_init, parse_tests, split_fi
 from diffport.harness import strip_main
 from diffport.inputs import generate, infer
 from diffport.report import summarize
-from diffport.stats import mcnemar_exact, paired_bootstrap, wilson
+from diffport.stats import holm, mcnemar_exact, newcombe_paired, wilson
 from diffport.translate import counterexample_feedback, extract_code, prompt
 
 
@@ -185,20 +184,27 @@ def test_wilson_and_mcnemar():
     assert mcnemar_exact(0, 0) == 1.0
 
 
-def test_paired_bootstrap_brackets_the_mean():
-    a = [0.0] * 50 + [1.0] * 50
-    b = [1.0] * 80 + [0.0] * 20
-    mean, lo, hi = paired_bootstrap(a, b, n_boot=2000)
-    assert math.isclose(mean, 0.3)
-    assert lo < mean < hi and lo > 0
-    with pytest.raises(ValueError):
-        paired_bootstrap([1.0], [])
+def test_newcombe_paired_interval():
+    # The airway example of Fagerland, Lydersen and Laake (2014), cells (1, 1, 7, 12): R's ratesci gives
+    # -0.5069 to -0.0256 for this interval (MOVER-NW) in its paired-contrasts vignette.
+    d, lo, hi = newcombe_paired(gained=7, lost=1, both=1, neither=12)
+    assert (round(-d, 4), round(-hi, 4), round(-lo, 4)) == (-0.2857, -0.5069, -0.0256)
+    d, lo, hi = newcombe_paired(gained=2, lost=0, both=89, neither=59)  # one empty discordant cell
+    assert lo < 0 < d < hi  # the interval does not collapse onto zero, as a percentile bootstrap does
+    assert newcombe_paired(0, 0, 0, 0) == (0.0, 0.0, 0.0)
 
 
-def _row(case, arm, verified, ds_pass=10, gate=True):
+def test_holm_adjusts_in_step_down_order():
+    assert holm([0.0347, 0.000244, 0.5]) == pytest.approx([0.0694, 0.000732, 0.5])
+    assert holm([0.04, 0.03]) == pytest.approx([0.06, 0.06])  # adjusted values never decrease with rank
+
+
+def _row(case, arm, verified, ds_pass=10, gate=True, eval_pass=None):
+    eval_pass = eval_pass if eval_pass is not None else (100 if verified else 90)
     return {"case": case, "arm": arm, "verified": verified, "gate": gate, "dataset_pass": ds_pass, "dataset_total": 10,
-            "eval_pass": 100 if verified else 90, "eval_total": 100, "llm_calls": 1, "turns": 0, "n_warnings": 0,
-            "unsafe": False, "eval_divergence_kinds": {} if verified else {"value": 10}}
+            "feedback_pass": 30, "feedback_total": 30, "eval_pass": eval_pass, "eval_total": 100, "llm_calls": 1, "turns": 0,
+            "n_warnings": 0, "n_clippy_warnings": 0, "n_rustc_warnings": 0, "unsafe": False,
+            "eval_divergence_kinds": {} if eval_pass == 100 else {"value": 100 - eval_pass}}
 
 
 def test_summarize_pairs_arms_and_counts_hidden_divergence():
@@ -209,9 +215,36 @@ def test_summarize_pairs_arms_and_counts_hidden_divergence():
     s = summarize(rows)
     assert s["n_functions"] == 3 and s["errored_cases"] == ["d"]
     assert s["arms"]["oneshot"]["verified"] == 1
-    assert s["arms"]["oneshot"]["dataset_pass_but_diverges"] == 1  # a passes the 10 tests yet diverges
-    cmp = s["comparisons"][0]
+    assert s["arms"]["oneshot"]["dataset_pass_but_diverges_on_held_out"] == 1  # a passes the 10 tests yet diverges
+    cmp = s["other_comparisons"][0]
     assert (cmp["from"], cmp["to"], cmp["gained"], cmp["lost"]) == ("oneshot", "difftest_repair", 1, 0)
+
+
+def test_verified_needs_the_dataset_tests_too():
+    # passes all 100 held-out inputs but fails one dataset test (the empty string, say)
+    rows = [_row("a", "oneshot", False, ds_pass=9, eval_pass=100), _row("a", "difftest_repair", True)]
+    s = summarize(rows)
+    assert s["arms"]["oneshot"]["verified"] == 0
+    assert s["arms"]["oneshot"]["held_out_pass_but_fails_dataset_tests"] == ["a"]
+    by_def = {v["verified_on"].split(" (")[0]: v["verified"]["oneshot"] for v in s["sensitivity"]}
+    assert by_def == {"held-out inputs only": 1, "dataset tests and held-out inputs": 0, "all three pools": 0}
+
+
+def test_steps_are_holm_adjusted():
+    rows = [_row(c, a, v) for c in "abcdefgh" for a, v in (("oneshot", False), ("context", c < "g"),
+                                                          ("compile_repair", True), ("difftest_repair", True))]
+    s = summarize(rows)
+    assert [(c["from"], c["to"]) for c in s["comparisons"]] == [("oneshot", "context"), ("context", "compile_repair"),
+                                                                ("compile_repair", "difftest_repair")]
+    assert all(c["holm_p"] >= c["mcnemar_p"] for c in s["comparisons"])
+
+
+def test_source_key_ignores_comments_and_layout():
+    from diffport.dataset import source_key
+    a = "int f_gold(int n) {\n  // product\n  return n * 2;\n}\n"
+    b = "int f_gold ( int n ) { /* doubled */ return n * 2; }"
+    assert source_key(a) != source_key(b)  # tokens are spaced differently: not normalised beyond whitespace
+    assert source_key(a) == source_key("int f_gold(int n) { return n * 2; }")
 
 
 def test_compare_requires_exactly_the_committed_rows():
@@ -242,11 +275,3 @@ def test_is_verified_needs_every_pool():
     assert not is_verified({**run, "dataset": pool(9, 10)})  # fails a dataset test, passes every held-out input
     assert is_verified({**run, "dataset": pool(9, 10)}, ("eval",))
     assert not is_verified({**run, "eval": pool(0, 0)})
-
-
-def test_source_key_ignores_comments_and_layout():
-    from diffport.dataset import source_key
-    a = "int f_gold(int n) {\n  // product\n  return n * 2;\n}\n"
-    b = "int f_gold ( int n ) { /* doubled */ return n * 2; }"
-    assert source_key(a) != source_key(b)  # tokens are spaced differently: not normalised beyond whitespace
-    assert source_key(a) == source_key("int f_gold(int n) { return n * 2; }")

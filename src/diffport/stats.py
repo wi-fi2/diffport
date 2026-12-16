@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 
 
@@ -18,21 +17,41 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
-def paired_bootstrap(a: Sequence[float], b: Sequence[float], n_boot: int = 10000, alpha: float = 0.05,
-                     seed: int = 0) -> tuple[float, float, float]:
-    """Mean of b - a over paired items, with a percentile bootstrap interval resampling items."""
-    if len(a) != len(b):
-        raise ValueError("paired samples differ in length")
-    diffs = [y - x for x, y in zip(a, b)]
-    n = len(diffs)
+def newcombe_paired(gained: int, lost: int, both: int, neither: int, z: float = 1.959964) -> tuple[float, float, float]:
+    """Difference of two paired proportions (after - before) with Newcombe's hybrid score interval.
+
+    Newcombe (1998), method 10: Wilson intervals for the two marginal proportions, combined using
+    the phi correlation of the 2x2 table, with Newcombe's correction to phi (a positive ad - bc
+    is reduced by n/2, and not below zero). This is the "Newcombe hybrid score" interval of
+    Fagerland, Lydersen and Laake (2014); R's ratesci calls it MOVER-NW. Unlike a percentile
+    bootstrap it does not collapse onto zero when one discordant cell is empty.
+    """
+    n = gained + lost + both + neither
     if n == 0:
         return 0.0, 0.0, 0.0
-    mean = sum(diffs) / n
-    rng = random.Random(seed)
-    means = sorted(sum(rng.choices(diffs, k=n)) / n for _ in range(n_boot))
-    lo = means[int(alpha / 2 * n_boot)]
-    hi = means[min(n_boot - 1, int((1 - alpha / 2) * n_boot))]
-    return mean, lo, hi
+    p1, p2 = (both + lost) / n, (both + gained) / n  # before, after
+    l1, u1 = wilson(both + lost, n, z)
+    l2, u2 = wilson(both + gained, n, z)
+    rows = (both + lost) * (gained + neither) * (both + gained) * (lost + neither)
+    cross = both * neither - lost * gained
+    if cross > 0:
+        cross = max(cross - n / 2, 0.0)
+    phi = cross / math.sqrt(rows) if rows else 0.0
+    d = p2 - p1
+    lo = d - math.sqrt(max(0.0, (p2 - l2) ** 2 - 2 * phi * (p2 - l2) * (u1 - p1) + (u1 - p1) ** 2))
+    hi = d + math.sqrt(max(0.0, (u2 - p2) ** 2 - 2 * phi * (u2 - p2) * (p1 - l1) + (p1 - l1) ** 2))
+    return d, max(-1.0, lo), min(1.0, hi)
+
+
+def holm(pvalues: Sequence[float]) -> list[float]:
+    """Holm-Bonferroni adjusted p-values, in the order given."""
+    m = len(pvalues)
+    order = sorted(range(m), key=lambda i: pvalues[i])
+    adjusted, running = [0.0] * m, 0.0
+    for rank, i in enumerate(order):
+        running = max(running, min(1.0, (m - rank) * pvalues[i]))
+        adjusted[i] = running
+    return adjusted
 
 
 def mcnemar_exact(gained: int, lost: int) -> float:
