@@ -33,8 +33,20 @@ def cmd_fetch(args) -> int:
     return 0
 
 
+def same_source(paths: list[Path]) -> dict[str, str]:
+    """For each file whose f_gold also appears in another file: the other names, space-separated."""
+    groups: dict[str, list[str]] = {}
+    for p in paths:
+        try:
+            gold, _ = dataset.split_file(p.read_text())
+        except Unsupported:
+            continue
+        groups.setdefault(dataset.source_key(gold), []).append(p.stem)
+    return {n: " ".join(x for x in g if x != n) for g in groups.values() if len(g) > 1 for n in g}
+
+
 def _screen(path: Path, k_eval: int, k_fb: int) -> dict:
-    row = {"name": path.stem, "status": "", "reason": "", "eval_valid": 0, "invalid": ""}
+    row = {"name": path.stem, "status": "", "reason": "", "eval_valid": 0, "invalid": "", "same_source_as": ""}
     try:
         case = _load(path)
     except (Unsupported, RuntimeError) as e:
@@ -53,6 +65,9 @@ def cmd_select(args) -> int:
         for i, r in enumerate(ex.map(lambda p: _screen(p, args.k_eval, args.k_feedback), files), 1):
             rows.append(r)
             print(f"[{i}/{len(files)}] {r['name']}: {r['status']} {r['reason'][:100]}", flush=True)
+    dups = same_source(files)
+    for r in rows:
+        r["same_source_as"] = dups.get(r["name"], "")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as fh:
@@ -75,7 +90,8 @@ def _pairs(args):
     """The functions to study, with their oracles, yielded as they become ready.
 
     With --pools, exactly the committed set. Otherwise all dataset files in a seeded random order,
-    keeping the first --n that the oracle accepts: a uniform sample of the eligible functions.
+    keeping the first --n that the oracle accepts and whose f_gold differs from every one kept before:
+    a uniform sample of the distinct eligible functions.
     """
     if args.pools:
         with gzip.open(args.pools, "rt") as fh:
@@ -101,12 +117,13 @@ def _pairs(args):
         case.context = context_for(case.source)
         return case, orc
 
-    found = 0
+    found, kept = 0, set()
     step = 2 * args.prep_workers
     with ThreadPoolExecutor(max_workers=args.prep_workers) as ex:
         for i in range(0, len(names), step):  # in order, a few at a time, until enough are eligible
             for p in ex.map(screen, names[i:i + step]):
-                if p and found < want:
+                if p and found < want and dataset.source_key(p[0].source) not in kept:
+                    kept.add(dataset.source_key(p[0].source))
                     found += 1
                     yield p
             if found >= want:

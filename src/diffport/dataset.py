@@ -70,6 +70,16 @@ def fetch(dest: Path) -> Path:
     return cpp
 
 
+def source_key(source: str) -> str:
+    """The gold source with comments and whitespace removed: equal keys mean the same function.
+
+    TransCoder-test has files whose f_gold is identical (TAIL_RECURSION and C_PROGRAM_FACTORIAL_NUMBER,
+    say); a sample counts each such function once.
+    """
+    no_comments = re.sub(r"//[^\n]*|/\*.*?\*/", " ", source, flags=re.S)
+    return " ".join(no_comments.split())
+
+
 def split_file(text: str) -> tuple[str, str]:
     """(gold source, main) from an evaluation file."""
     m = re.search(r"using namespace std;\n(.*?)//TOFILL(.*)", text, re.S)

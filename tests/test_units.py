@@ -242,3 +242,11 @@ def test_is_verified_needs_every_pool():
     assert not is_verified({**run, "dataset": pool(9, 10)})  # fails a dataset test, passes every held-out input
     assert is_verified({**run, "dataset": pool(9, 10)}, ("eval",))
     assert not is_verified({**run, "eval": pool(0, 0)})
+
+
+def test_source_key_ignores_comments_and_layout():
+    from diffport.dataset import source_key
+    a = "int f_gold(int n) {\n  // product\n  return n * 2;\n}\n"
+    b = "int f_gold ( int n ) { /* doubled */ return n * 2; }"
+    assert source_key(a) != source_key(b)  # tokens are spaced differently: not normalised beyond whitespace
+    assert source_key(a) == source_key("int f_gold(int n) { return n * 2; }")
