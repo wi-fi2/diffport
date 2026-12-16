@@ -27,9 +27,9 @@ jobs:
 
   # Replays part of the committed study with no API key and no model: every LLM response comes from
   # cache/llm, every input and C++ output from the committed pools, and each Rust port is rebuilt
-  # and re-run. The verdicts must match the committed ones. macOS arm64 is the platform the study ran on.
+  # and re-run. The verdicts must match the committed ones. macOS on Apple silicon is the platform the study ran on.
   replay:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
