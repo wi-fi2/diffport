@@ -78,6 +78,33 @@ class LLM:
         tmp.replace(path)
         return text
 
+    def server_info(self) -> dict | None:
+        """For a local Ollama model: server version, model digest, weights blob and run parameters.
+
+        Recorded with the results so the exact model can be named. Paths on this machine are left out.
+        """
+        if self.provider != "ollama" or self.offline:
+            return None
+        base = (os.environ.get("OLLAMA_BASE_URL") or PROVIDERS["ollama"][0]).rstrip("/").removesuffix("/v1")
+        try:
+            version = httpx.get(f"{base}/api/version", timeout=10).json().get("version")
+            show = httpx.post(f"{base}/api/show", json={"name": self.model}, timeout=10).json()
+            tags = httpx.get(f"{base}/api/tags", timeout=10).json().get("models", [])
+        except (httpx.HTTPError, ValueError):
+            return None
+        name = self.model if ":" in self.model else f"{self.model}:latest"
+        digest = next((m.get("digest") for m in tags if m.get("name") == name), None)
+        weights = next((ln.split()[-1].rsplit("/", 1)[-1] for ln in show.get("modelfile", "").splitlines()
+                        if ln.startswith("FROM ")), None)
+        params = {}
+        for ln in (show.get("parameters") or "").splitlines():
+            k, _, v = ln.strip().partition(" ")
+            params[k] = v.strip().strip('"')
+        details = show.get("details") or {}
+        return {"server": f"ollama {version}", "model": name, "model_digest": digest, "weights_blob": weights,
+                "parameters": params, "parameter_size": details.get("parameter_size"),
+                "quantization": details.get("quantization_level"), "family": details.get("family")}
+
     def _send(self, messages: list[dict]) -> tuple[str, dict, float]:
         base, key_env = PROVIDERS[self.provider]
         base = os.environ.get("OLLAMA_BASE_URL") or base if self.provider == "ollama" else base

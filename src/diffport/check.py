@@ -1,7 +1,8 @@
 """Gate and test one Rust candidate: rustc + Clippy, then the same inputs as the C++ oracle.
 
 Gate: the port must compile under `-D clippy::correctness` (Clippy's deny-by-default group of
-lints for code that is outright wrong). Other Clippy warnings in the model's code are counted.
+lints for code that is outright wrong). Other warnings in the model's code (Clippy lints and rustc's
+own warnings, counted apart) are recorded, not gated.
 
 Differential test: the port runs on the dataset's ten inputs, the feedback pool and the held-out
 evaluation pool. Rust is built with overflow checks on, so where C++ has defined behaviour
@@ -22,7 +23,7 @@ from .oracle import Oracle, Pool
 from .runner import run_batch
 from .toolchain import RUST_FLAGS, build_rust, sha, work_dir
 
-CHECK_VERSION = "3"
+CHECK_VERSION = "4"
 MAX_SHOWN = 3
 
 
@@ -48,9 +49,11 @@ def gate(case: Case, code: str) -> tuple[str | None, dict]:
     errors = [dg.get("rendered", dg.get("message", "")) for dg in diags if dg["level"] == "error"
               and not dg.get("message", "").startswith("aborting due to")]
     warnings = [dg for dg in diags if dg["level"] == "warning" and in_code(dg)]
+    codes = [(dg.get("code") or {}).get("code") or "" for dg in warnings]
     rep = {"built": built, "errors": errors[:8], "n_errors": len(errors),
-           "clippy_warnings": sorted({(dg.get("code") or {}).get("code", "") for dg in warnings} - {""}),
-           "n_warnings": len(warnings), "unsafe": "unsafe" in code}
+           "warning_codes": sorted(set(codes) - {""}), "n_warnings": len(warnings),
+           "n_clippy_warnings": sum(c.startswith("clippy::") for c in codes),
+           "n_rustc_warnings": sum(not c.startswith("clippy::") for c in codes), "unsafe": "unsafe" in code}
     report_path.write_text(json.dumps(rep))
     return (str(binary) if built else None), rep
 

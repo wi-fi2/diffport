@@ -38,7 +38,8 @@ def _record(case: Case, arm: str, code: str, ev: dict, turns: int, calls: int) -
     g = ev["gate_report"]
     ds, evl, fb = (ev.get(k, {"pass": 0, "total": 0}) for k in ("dataset", "eval", "feedback"))
     return {"case": case.name, "arm": arm, "turns": turns, "llm_calls": calls, "gate": ev["gate"],
-            "n_errors": g["n_errors"], "n_warnings": g["n_warnings"], "clippy_warnings": g["clippy_warnings"],
+            "n_errors": g["n_errors"], "n_warnings": g["n_warnings"], "n_clippy_warnings": g["n_clippy_warnings"],
+            "n_rustc_warnings": g["n_rustc_warnings"], "warning_codes": g["warning_codes"],
             "unsafe": g["unsafe"], "dataset_pass": ds["pass"], "dataset_total": ds["total"],
             "feedback_pass": fb["pass"], "feedback_total": fb["total"], "eval_pass": evl["pass"],
             "eval_total": evl["total"], "eval_divergence_kinds": kinds, "verified": ev["verified"],

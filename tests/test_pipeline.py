@@ -199,3 +199,14 @@ def test_rust_version_check_names_the_pinned_version(monkeypatch):
         tc.require_rust_version()
     monkeypatch.setattr(tc, "rust_version", lambda: "rustc 1.100.1 (20ddd0171 2026-11-25)")
     assert tc.require_rust_version().startswith("rustc 1.100.1")
+
+
+def test_warnings_are_counted_apart_clippy_and_rustc():
+    from diffport.check import gate
+    case, _ = _setup("SUM_SQUARES")
+    code = ("fn f_gold(arr: &mut [i32], n: i32) -> i32 {\n    let Total = n + 1;\n    return Total;\n}\n")
+    _, rep = gate(case, code)
+    assert rep["built"]
+    assert "non_snake_case" in rep["warning_codes"] and rep["n_rustc_warnings"] >= 1
+    assert "clippy::needless_return" in rep["warning_codes"] and rep["n_clippy_warnings"] >= 1
+    assert rep["n_warnings"] == rep["n_clippy_warnings"] + rep["n_rustc_warnings"]

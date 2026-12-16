@@ -165,10 +165,11 @@ def cmd_study(args) -> int:
         with gzip.open(out.parent / "pools.jsonl.gz", "wt") as fh:
             for case, orc in used:
                 fh.write(json.dumps({"case": case.to_json(), "oracle": orc.to_json()}) + "\n")
-    info.update({"toolchain": _versions(), "model": args.model, "k_eval": args.k_eval, "k_feedback": args.k_feedback,
-                 "seed": args.seed,
-                 "n_requested": args.n, "requests_sent": llm.calls, "extra": llm.extra, "max_tokens": llm.max_tokens,
-                 "temperature": llm.temperature})
+    info.update({"toolchain": _versions(), "model": args.model, "model_server": llm.server_info(), "k_eval": args.k_eval,
+                 "k_feedback": args.k_feedback, "seed": args.seed, "n_requested": args.n,
+                 # Distinct requests (each one cached response) versus requests sent to the model in this run.
+                 "distinct_requests": len(llm.used), "requests_sent": llm.calls, "extra": llm.extra,
+                 "max_tokens": llm.max_tokens, "temperature": llm.temperature})
     if args.prune_cache and not info["stopped"]:
         stale = [p for p in (llm.cache_dir / llm.slug).glob("*.json") if p not in llm.used]
         for p in stale:
